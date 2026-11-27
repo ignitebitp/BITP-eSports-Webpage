@@ -111,6 +111,18 @@ Roles are enforced by server-side API authorization. `MODERATOR` can create, edi
 
 Frontend images are stored locally under `public/resources` and served from `/resources/...`; the site does not fetch the displayed photos or game artwork from remote image hosts. Committee portraits used by the About page are under `public/resources/people`. Add future frontend image assets to this folder and reference them with a `/resources/...` path.
 
+Public photography uses Next.js `Image` for responsive, quality-75 delivery; the home hero is preloaded as the likely largest above-the-fold image. Existing game artwork is already WebP. The App Router `icon.svg` supplies the favicon, and the esports-arena photograph supplies the Open Graph and Twitter social preview. Public routes publish page-specific titles/descriptions plus `/sitemap.xml` and `/robots.txt`; the crawler rules exclude `/admin` and `/api`.
+
+Set `APP_BASE_URL` to the canonical production HTTPS origin (for example, `https://club.example.org`, without a path) in Vercel. It is used for metadata, canonical URLs, and the sitemap. If it is unset, Vercel’s deployment URL is used as a fallback and local development uses `http://localhost:3000`; set the production value so search engines do not index a deployment-specific host.
+
+The site sends production HSTS and must also have HTTPS enabled for every Vercel domain. In **Project → Settings → Domains**, configure the canonical domain and verify that HTTP requests and any alternate domains redirect to its HTTPS URL after deployment. Confirm the redirect in a browser or with `curl -I http://your-domain`; do not rely on HSTS alone for a first HTTP visit.
+
+Optional Vercel Analytics is rendered only after a visitor accepts in the consent banner. Enable Web Analytics in the Vercel project to view accepted traffic; no browser-visible secret or analytics key is needed. A visitor can reject or withdraw consent from **Cookie settings** in the footer; the choice is stored in browser `localStorage`, and the page reloads on withdrawal to unload the analytics script. Review `/privacy` and `/terms` against the club’s real institutional, vendor, and records-retention practices before treating the sample notices as final legal text.
+
+For a speed check, build and test the deployed HTTPS origin with Lighthouse or PageSpeed Insights, especially mobile LCP and image transfer size. Local image optimization and production route checks do not replace a real-browser/Core Web Vitals measurement; record the deployed scores after the canonical domain is available.
+
+A local production-build Chrome trace on November 27, 2026 (localhost, unthrottled CPU/network) observed 1.58 s LCP and 0.16 CLS; the changing feed states contributed to layout shifts. A separate local mobile Lighthouse audit reported accessibility 100, SEO 100, and best practices 96; the unauthenticated admin-session request returned 401 in the console. These are development-machine measurements, not deployed field data or a mobile performance score.
+
 Public content endpoints are read-only. All content mutations use same-origin admin API routes protected by the signed, HTTP-only admin session cookie. Contact submissions are saved in the database and are not publicly readable.
 
 ## Environment variables
@@ -142,8 +154,9 @@ The Prisma schema is `backend/prisma/schema.prisma`. Run `npm run db:generate`, 
 - Admin passwords are bcrypt-hashed; session tokens are signed, short-lived, HTTP-only, SameSite cookies with Secure enabled in production. Role, account-active state, and auth-version are rechecked against the database on every protected request.
 - Reset/invitation tokens are cryptographically random, stored only as hashes, single-use, expire after 30 minutes, and revoke existing sessions after a password update.
 - Admin APIs enforce server-side authorization, body size limits, field validation, safe errors, and same-origin checks for mutations.
-- Login and public contact endpoints are rate-limited. Contact submissions have length/email checks and short-window duplicate protection.
+- Login and public contact endpoints use database-backed rate limits shared across serverless instances. Contact submissions also have length/email checks, a hidden honeypot field, same-origin protection, and short-window duplicate protection.
 - Security response headers include MIME sniffing and framing protections, a restrictive referrer policy, permissions policy, and production HSTS. No cross-origin API access is enabled.
+- Keep `DATABASE_URL`, `ADMIN_JWT_SECRET`, `RESEND_API_KEY`, and other credentials in server-side environment variables only; never prefix secrets with `NEXT_PUBLIC_` or put them in frontend code.
 - Contact messages can include personal information; restrict admin access and database/backups accordingly.
 - A content security policy is not configured because the existing frontend uses inline styles and externally hosted fonts; add one only after testing a policy against the deployed site.
 - Configure HTTPS at the hosting platform/reverse proxy. Ensure its proxy overwrites forwarding headers used for client IP rate limiting.

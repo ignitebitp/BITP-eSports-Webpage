@@ -10,7 +10,7 @@ import {
   requiredText,
   safeServerError,
 } from "@/lib/api";
-import { checkRateLimit } from "@/lib/rateLimit";
+import { checkPersistentRateLimit } from "@/lib/rateLimit";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -59,13 +59,18 @@ export async function POST(request: Request) {
   }
 
   const ip = requestIdentifier(request);
-  const ipLimit = checkRateLimit(`contact-ip:${ip}`, 5, 10 * 60_000);
-  if (!ipLimit.success) {
-    return NextResponse.json({ error: "Too many messages. Please try again later." }, { status: 429 });
-  }
-
   try {
-    const body = await readJsonObject(request, 8_192);
+    const ipLimit = await checkPersistentRateLimit(`contact-ip:${ip}`, 5, 10 * 60_000);
+    if (!ipLimit.success) {
+      return NextResponse.json({ error: "Too many messages. Please try again later." }, { status: 429 });
+    }
+
+    const body = await readJsonObject(request, 32_768);
+    const website = optionalText(body.website, "Website", 200);
+    if (website) {
+      return NextResponse.json({ success: true, notificationSent: false }, { status: 202 });
+    }
+
     const name = requiredText(body.name, "Name", 100);
     const email = requiredText(body.email, "Email", 254).toLowerCase();
     const topic = optionalText(body.topic, "Topic", 100);
@@ -79,7 +84,7 @@ export async function POST(request: Request) {
     const fingerprint = createHash("sha256")
       .update(`${email}\n${message}`)
       .digest("hex");
-    const duplicateLimit = checkRateLimit(`contact-duplicate:${fingerprint}`, 1, 10 * 60_000);
+    const duplicateLimit = await checkPersistentRateLimit(`contact-duplicate:${fingerprint}`, 1, 10 * 60_000);
     if (!duplicateLimit.success) {
       return NextResponse.json(
         { error: "This message was already received. Please wait before sending it again." },

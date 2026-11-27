@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { useEsportsModal } from '@/context/ModalContext';
-import type { ClubTeamMember } from '@/data/esportsData';
+import { CONTACT_INFO, type ClubTeamMember } from '@/data/esportsData';
 import { 
   X, Check, Trophy, Calendar, MapPin, Users, ShieldAlert, 
   ExternalLink, Tv, Radio, Send, Download, Sparkles, MessageSquare 
@@ -645,7 +645,7 @@ END:VCALENDAR`;
                   Want to try out for varsity or reserve sub positions? Tryouts open each semester start.
                 </span>
                 <a
-                  href="https://discord.gg/apexesports"
+                  href={CONTACT_INFO.discordUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="bg-[#cdf200] text-[#0a0b0e] font-label-caps font-bold px-6 py-2 uppercase hover:bg-white text-xs shrink-0"
@@ -899,7 +899,7 @@ END:VCALENDAR`;
                     AUTHENTICATE & ENTER
                   </button>
                   <a
-                    href="https://discord.gg/bitpesports"
+                    href={CONTACT_INFO.discordUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full sm:w-auto text-center border border-[#33343b] hover:border-[#cdf200] text-[#e2e2ea] font-label-caps px-6 py-3 uppercase text-sm"

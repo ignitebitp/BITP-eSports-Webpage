@@ -5,11 +5,32 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import EsportsModals from "@/components/EsportsModals";
 import Toast from "@/components/Toast";
+import CookieConsent from "@/components/CookieConsent";
+import { SITE_ORIGIN } from "@/utils/site";
 
 export const metadata: Metadata = {
-  title: "BITPeSports | Campus Gaming & Collegiate Esports",
-  description: "Official student-led gaming and esports club. Competitive varsity qualifiers, weekly local meetups, 18 tournament PC rigs in Student Union Room 204.",
+  metadataBase: new URL(SITE_ORIGIN),
+  title: {
+    default: "BITPeSports | Campus Gaming & Collegiate Esports",
+    template: "%s | BITPeSports",
+  },
+  description: "Join BITPeSports, the student-led campus esports community for competitive teams, casual lobbies, tournaments, and gaming events.",
+  alternates: { canonical: "/" },
   keywords: ["BITPeSports", "Collegiate Esports", "Campus Gaming", "Student Union", "Valorant", "Rocket League", "Smash Bros", "NACE Starleague", "ECAC"],
+  openGraph: {
+    type: "website",
+    siteName: "BITPeSports",
+    title: "BITPeSports | Campus Gaming & Collegiate Esports",
+    description: "Join the student-led campus esports community for competitive teams, casual lobbies, tournaments, and gaming events.",
+    url: SITE_ORIGIN,
+    images: [{ url: "/resources/about/esports-arena.jpg", width: 1200, height: 800, alt: "A player competing at a gaming station in an esports arena" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "BITPeSports | Campus Gaming & Collegiate Esports",
+    description: "Join the student-led campus esports community for competitive teams, casual lobbies, tournaments, and gaming events.",
+    images: ["/resources/about/esports-arena.jpg"],
+  },
 };
 
 export default function RootLayout({
@@ -40,6 +61,7 @@ export default function RootLayout({
           <Footer />
           <EsportsModals />
           <Toast />
+          <CookieConsent />
         </ModalProvider>
       </body>
     </html>

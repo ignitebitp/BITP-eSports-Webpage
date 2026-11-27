@@ -40,7 +40,7 @@
 
     --text-primary: #ffffff;
     --text-secondary: #94a3b8;
-    --text-tertiary: #64748b;
+    --text-tertiary: #94a3b8;
 
     --border-subtle: #1e222b;
     --border-strong: #262a36;
@@ -48,11 +48,12 @@
 
     --status-live: #e11d48;
     --status-win: #10b981;
-    --status-loss: #64748b;
+    --status-loss: #94a3b8;
 
     --font-display: 'Barlow Condensed', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-body: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
+    --stagger-index: 0;
   }
 
   * {
@@ -408,5 +409,138 @@
     animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
+  }
+}
+
+.site-page-shell {
+  width: min(calc(100% - 2rem), 76rem);
+  margin-inline: auto;
+  padding-block: clamp(2rem, 5vw, 4rem);
+}
+
+.policy-header {
+  display: grid;
+  gap: 0.75rem;
+  border-bottom: 1px solid #33343b;
+  padding-bottom: 1.5rem;
+}
+
+.policy-content {
+  display: grid;
+  max-width: 56rem;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  padding-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.policy-section {
+  display: grid;
+  gap: 0.65rem;
+  color: #c2cad6;
+  line-height: 1.75;
+}
+
+.policy-section h2 {
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2vw, 1.65rem);
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.policy-section a,
+.cookie-consent-card a {
+  color: #d7ed9f;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.cookie-consent-shell {
+  position: fixed;
+  z-index: 55;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  left: max(1rem, env(safe-area-inset-left));
+  width: min(42rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  animation: panel-enter 220ms ease-out backwards;
+}
+
+.cookie-consent-card {
+  display: grid;
+  gap: 1rem;
+  border: 1px solid #4a5362;
+  background: #12141a;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  box-shadow: 0 4px 12px #0008, 0 18px 42px #0009;
+}
+
+.cookie-consent-primary,
+.cookie-consent-secondary {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid #95cc1a;
+  padding: 0.7rem 1rem;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 160ms ease-in-out, color 160ms ease-in-out, border-color 160ms ease-in-out;
+}
+
+.cookie-consent-primary {
+  background: #cdf200;
+  color: #0a0b0e;
+}
+
+.cookie-consent-primary:hover {
+  background: #e4ff73;
+}
+
+.cookie-consent-secondary {
+  background: #191b22;
+  color: #e2e8f0;
+}
+
+.cookie-consent-secondary:hover {
+  border-color: #cdf200;
+  background: #242730;
+}
+
+.not-found-panel {
+  display: grid;
+  width: min(100%, 48rem);
+  gap: 1.25rem;
+  border: 1px solid #33343b;
+  background: #0c0e14;
+  padding: clamp(1.5rem, 5vw, 3.5rem);
+}
+
+.not-found-code {
+  color: #cdf200;
+  font-family: var(--font-display);
+  font-size: clamp(6rem, 24vw, 12rem);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 0.8;
+  opacity: 0.16;
+}
+
+.contact-honeypot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+  .cookie-consent-shell {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 6.5rem - env(safe-area-inset-bottom));
   }
 }

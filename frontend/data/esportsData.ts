@@ -382,7 +382,7 @@ export const FAQS = [
     id: 'q3',
     num: 'Q03 //',
     question: 'How do scrim requests work for other colleges?',
-    answer: 'Collegiate managers can reach out directly via our email (scrims.apex@university.edu) or through the Discord scrims channel. Our captains coordinate scrim blocks weekly.',
+    answer: `Collegiate managers can reach out directly via our email (${CONTACT_INFO.scrimsMail}) or through the Discord scrims channel. Our captains coordinate scrim blocks weekly.`,
   },
   {
     id: 'q4',

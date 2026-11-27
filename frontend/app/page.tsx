@@ -116,7 +116,7 @@ export default function Home() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center relative z-10">
-          <div className="lg:col-span-8 space-y-5">
+          <div className="lg:col-span-7 space-y-5">
             <h1 className="hidden md:block font-display-hero text-white tracking-tight font-extrabold text-5xl lg:text-7xl leading-none">
               COMPETITIVE ESPORTS & <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-white to-[#88c425]">
@@ -135,7 +135,7 @@ export default function Home() {
                 href={CONTACT_INFO.discordUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-[#88c425] text-[#0a0b0e] font-label-caps uppercase px-7 py-3.5 tracking-wider font-bold hover:bg-white transition-colors duration-150 inline-flex items-center gap-2 text-sm shadow-lg shadow-[#88c425]/10"
+                className="min-h-11 bg-[#88c425] text-[#0a0b0e] font-label-caps uppercase px-7 py-3.5 tracking-wider font-bold hover:bg-white transition-colors duration-150 inline-flex items-center gap-2 text-sm shadow-lg shadow-[#88c425]/10"
               >
                 <span>Join Our Discord</span>
                 <ArrowRight className="w-4 h-4" />
@@ -149,36 +149,34 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Quick Stats Panel */}
-          <div className="lg:col-span-4 border border-[#262a36] bg-[#12141a] p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#262a36] pb-2">
-              <span className="font-label-mono-sm text-[#94a3b8] uppercase text-xs">CLUB QUICK STATS</span>
-              <span className="font-label-mono-sm text-[#88c425] text-xs font-bold">ACTIVE</span>
+          <figure className="lg:col-span-5 relative isolate h-[22rem] sm:h-[28rem] lg:h-full min-h-[24rem] overflow-hidden border border-[#3b4252] bg-[#12141a] shadow-2xl shadow-black/40">
+            <Image
+              src="/resources/about/esports-arena.jpg"
+              alt="A player competing at a gaming station in an esports arena"
+              fill
+              preload
+              quality={75}
+              sizes="(max-width: 1023px) 100vw, 42vw"
+              className="object-cover object-[50%_35%]"
+            />
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#080a0e] via-[#080a0e]/25 to-transparent" />
+            <div className="absolute inset-x-0 top-0 flex items-center justify-between border-b border-white/15 bg-[#0a0b0e]/45 px-4 py-3 backdrop-blur-sm">
+              <span className="font-label-mono-sm uppercase tracking-widest text-white">BITP // ESPORTS</span>
+              <span className="font-label-mono-sm uppercase tracking-widest text-[#cdf200]">CAMPUS DIVISION</span>
             </div>
-            <div className="space-y-2">
-              <div className="flex justify-between items-center py-1">
-                <span className="font-label-caps text-[#94a3b8] uppercase text-sm">Active Members</span>
-                <span className="font-label-mono-lg font-bold text-white">100+</span>
+            <figcaption className="absolute inset-x-0 bottom-0 space-y-4 p-5 sm:p-7">
+              <div className="flex items-center gap-2 font-label-mono-sm uppercase tracking-widest text-[#cdf200]">
+                <span className="h-2 w-2 animate-pulse bg-[#cdf200]" />
+                Compete // Connect // Create
               </div>
-              <div className="flex justify-between items-center py-1 border-t border-[#262a36]">
-                <span className="font-label-caps text-[#94a3b8] uppercase text-sm">Active Titles</span>
-                <span className="font-label-mono-lg font-bold text-white">4 Disciplines</span>
+              <p className="font-headline-lg text-white">Find your next squad.</p>
+              <div className="flex flex-wrap gap-2">
+                {['EA FC', 'VALORANT', 'FREE FIRE', 'BGMI'].map((title) => (
+                  <span key={title} className="border border-white/25 bg-[#0a0b0e]/65 px-2.5 py-1 font-label-mono-sm text-white">{title}</span>
+                ))}
               </div>
-              <div className="flex justify-between items-center py-1 border-t border-[#262a36]">
-                <span className="font-label-caps text-[#94a3b8] uppercase text-sm">Divisions</span>
-                <span className="font-label-mono-lg font-bold text-white">PC • Mobile</span>
-              </div>
-              <div className="flex justify-between items-center py-1 border-t border-[#262a36]">
-                <span className="font-label-caps text-[#94a3b8] uppercase text-sm">Weekly Scrims</span>
-
-              </div>
-            </div>
-            <div className="bg-[#191b22] p-3 border border-[#262a36] text-center">
-              <p className="font-label-mono-sm text-[#94a3b8] text-[18px]">
-                OPEN TO ALL STUDENTS
-              </p>
-            </div>
-          </div>
+            </figcaption>
+          </figure>
         </div>
       </section>
 

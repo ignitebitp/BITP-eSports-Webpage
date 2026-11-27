@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { CONTACT_INFO } from '@/data/esportsData';
 
 export default function Footer() {
   return (
@@ -32,8 +33,14 @@ export default function Footer() {
           <Link href="/contact" className="text-[#94a3b8] hover:text-[#88c425] transition-colors">
             Contact
           </Link>
+          <Link href="/privacy" className="text-[#94a3b8] hover:text-[#88c425] transition-colors">
+            Privacy
+          </Link>
+          <Link href="/terms" className="text-[#94a3b8] hover:text-[#88c425] transition-colors">
+            Terms
+          </Link>
           <a
-            href="https://discord.gg/rXHBTSDkcf"
+            href={CONTACT_INFO.discordUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="text-[#94a3b8] hover:text-[#88c425] transition-colors"
@@ -48,12 +55,19 @@ export default function Footer() {
           >
             Instagram
           </a>
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event('bitpesports:cookie-settings'))}
+            className="text-[#94a3b8] hover:text-[#88c425] transition-colors"
+          >
+            Cookie settings
+          </button>
         </div>
       </div>
 
-      <div className="border-t border-[#1e222b] mt-6 pt-4 text-xs font-body-sm text-[#64748b] flex flex-col sm:flex-row justify-between items-center gap-2">
-        <div>© 2025 <span className="normal-case">BITPeSports</span>. All rights reserved.</div>
-        <div className="font-label-mono-sm text-[11px] text-[#64748b]">
+      <div className="border-t border-[#1e222b] mt-6 pt-4 text-xs font-body-sm text-[#94a3b8] flex flex-col sm:flex-row justify-between items-center gap-2">
+        <div>© {new Date().getFullYear()} <span className="normal-case">BITPeSports</span>. All rights reserved.</div>
+        <div className="font-label-mono-sm text-[11px] text-[#94a3b8]">
           EA FC • VALORANT • FREE FIRE • BGMI
         </div>
       </div>

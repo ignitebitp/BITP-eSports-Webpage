@@ -27,10 +27,15 @@ export default function ContactPage() {
   const [copiedChannel, setCopiedChannel] = useState<string | null>(null);
   const [expandedFaq, setExpandedFaq] = useState<string | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!formData.name.trim() || !formData.message.trim()) {
+      showToast('Add your name and a message before sending.', 'error');
+      return;
+    }
     playTacticalSound('click');
     setIsSubmitting(true);
+    const website = (e.currentTarget.elements.namedItem('website') as HTMLInputElement | null)?.value ?? '';
 
     try {
       const response = await fetch('/api/contact', {
@@ -38,7 +43,13 @@ export default function ContactPage() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          message: formData.message.trim(),
+          website,
+        }),
       });
 
       const result: {
@@ -188,7 +199,7 @@ export default function ContactPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  discord.gg/bitpesports.gg
+                  Join the BITPeSports Discord
                 </a>
                 <span className="font-body-sm text-[#8f96a3] mt-1 block text-xs">
                   Live team scrim coordination, student chats, LFG lobbies
@@ -210,14 +221,22 @@ export default function ContactPage() {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="contact-honeypot" aria-hidden="true">
+                <label htmlFor="contact-website">Leave this field empty</label>
+                <input id="contact-website" name="website" type="text" autoComplete="off" tabIndex={-1} />
+              </div>
               {/* Field 1: Name */}
               <div>
-                <label className="block font-label-mono-sm uppercase text-[#8f96a3] mb-1 text-xs">
+                <label htmlFor="contact-name" className="block font-label-mono-sm uppercase text-[#8f96a3] mb-1 text-xs">
                   Your Name (Student Name / Gamer Tag) <span className="text-[#cdf200]">*</span>
                 </label>
                 <input
+                  id="contact-name"
+                  name="name"
                   type="text"
                   required
+                  maxLength={100}
+                  autoComplete="name"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder=""
@@ -227,12 +246,16 @@ export default function ContactPage() {
 
               {/* Field 2: Email */}
               <div>
-                <label className="block font-label-mono-sm uppercase text-[#8f96a3] mb-1 text-xs">
+                <label htmlFor="contact-email" className="block font-label-mono-sm uppercase text-[#8f96a3] mb-1 text-xs">
                   Email Address (.edu or personal email) <span className="text-[#cdf200]">*</span>
                 </label>
                 <input
+                  id="contact-email"
+                  name="email"
                   type="email"
                   required
+                  maxLength={254}
+                  autoComplete="email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   placeholder="e.g. name@example.com"
@@ -242,10 +265,12 @@ export default function ContactPage() {
 
               {/* Field 3: Inquiry Topic */}
               <div>
-                <label className="block font-label-mono-sm uppercase text-[#8f96a3] mb-1 text-xs">
+                <label htmlFor="contact-topic" className="block font-label-mono-sm uppercase text-[#8f96a3] mb-1 text-xs">
                   Inquiry Topic <span className="text-[#cdf200]">*</span>
                 </label>
                 <select
+                  id="contact-topic"
+                  name="topic"
                   required
                   value={formData.topic}
                   onChange={(e) => setFormData({ ...formData, topic: e.target.value })}
@@ -262,10 +287,12 @@ export default function ContactPage() {
 
               {/* Field 4: Game Title */}
               <div>
-                <label className="block font-label-mono-sm uppercase text-[#8f96a3] mb-1 text-xs">
+                <label htmlFor="contact-game" className="block font-label-mono-sm uppercase text-[#8f96a3] mb-1 text-xs">
                   Game / Title
                 </label>
                 <select
+                  id="contact-game"
+                  name="game"
                   value={formData.game}
                   onChange={(e) => setFormData({ ...formData, game: e.target.value })}
                   className="w-full bg-[#191b22] border border-[#33343b] px-4 py-3 text-white font-body-md focus:border-[#cdf200] outline-none transition-colors cursor-pointer"
@@ -281,12 +308,15 @@ export default function ContactPage() {
 
               {/* Field 5: Message */}
               <div>
-                <label className="block font-label-mono-sm uppercase text-[#8f96a3] mb-1 text-xs">
+                <label htmlFor="contact-message" className="block font-label-mono-sm uppercase text-[#8f96a3] mb-1 text-xs">
                   Message Body <span className="text-[#cdf200]">*</span>
                 </label>
                 <textarea
+                  id="contact-message"
+                  name="message"
                   required
                   rows={5}
+                  maxLength={4000}
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   placeholder="Provide your query, roster status, or scrimmage scheduling dates..."
@@ -305,6 +335,9 @@ export default function ContactPage() {
                   <span>{isSubmitting ? 'SENDING MESSAGE...' : 'SEND MESSAGE'}</span>
                 </button>
               </div>
+              <p className="font-body-sm text-[#c2cad6]">
+                Your message is stored in the club inbox. Read our <a className="underline underline-offset-2" href="/privacy">Privacy policy</a> for details.
+              </p>
 
               {/* Delivery Confirmation Banner */}
               {submittedDispatch && (

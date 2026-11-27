@@ -244,27 +244,39 @@ export default function AboutPage() {
                     className="mt-10 border border-[#33343b] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#33343b] bg-[#111319]">
                     {/* Photo 1 */}
                     <div className="relative h-64 overflow-hidden group">
-                        <img
+                        <Image
                             src={ABOUT_PAGE_ASSETS.photo1}
                             alt="Esports arena"
+                            width={1200}
+                            height={800}
+                            quality={75}
+                            sizes="(max-width: 768px) 100vw, 33vw"
                             className="w-full h-full object-cover grayscale contrast-125 transition-transform duration-300 group-hover:scale-105"
                         />
                     </div>
 
                     {/* Photo 2 */}
                     <div className="relative h-64 overflow-hidden group">
-                        <img
+                        <Image
                             src={ABOUT_PAGE_ASSETS.photo2}
                             alt="Livestream broadcast studio"
+                            width={1200}
+                            height={800}
+                            quality={75}
+                            sizes="(max-width: 768px) 100vw, 33vw"
                             className="w-full h-full object-cover grayscale contrast-125 transition-transform duration-300 group-hover:scale-105"
                         />
                     </div>
 
                     {/* Photo 3 */}
                     <div className="relative h-64 overflow-hidden group">
-                        <img
+                        <Image
                             src={ABOUT_PAGE_ASSETS.photo3}
                             alt="Campus gaming"
+                            width={1200}
+                            height={800}
+                            quality={75}
+                            sizes="(max-width: 768px) 100vw, 33vw"
                             className="w-full h-full object-cover grayscale contrast-125 transition-transform duration-300 group-hover:scale-105"
                         />
                     </div>
