@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export function createPageMetadata(title: string, description: string, path: string): Metadata {
   const socialTitle = `${title} | BITPeSports`;
   const image = {
-    url: "/resources/about/esports-arena.jpg",
+    url: "/resources/about/esports-arena.webp",
     width: 1200,
     height: 800,
     alt: "A player competing at a gaming station in an esports arena",

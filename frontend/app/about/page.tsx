@@ -13,37 +13,33 @@ import {
 } from 'lucide-react';
 
 const carouselOffsets = [-1, 0, 1, 2] as const;
-const committeeMember = (id: string, name: string, group: string, rollNo: string, role = group): ClubOfficer => ({
-    id, name, handle: '', role, group, rollNo, yearMajor: '', tag: '', discord: '', imageUrl: '',
+const committeeMember = (id: string, name: string, group: string, rollNo: string, role = group, order = 0): ClubOfficer => ({
+    id, name, handle: '', role, group, rollNo, yearMajor: '', tag: '', discord: '', imageUrl: '', order,
 });
 const committeeFallback: ClubOfficer[] = [
-    committeeMember('aayush-arya', 'Aayush Arya', 'Senior Coordinator', 'BTECH/15206/24'),
-    committeeMember('aayush-babu', 'Aayush Babu', 'Senior Coordinator', 'BTECH/15226/24'),
-    committeeMember('aditi-mahror', 'Aditi Mahror', 'Senior Coordinator', 'BTECH/15173/24'),
-    committeeMember('ashutosh-kumar', 'Ashutosh Kumar', 'Senior Coordinator', 'BTECH/15197/24'),
-    committeeMember('kshitij-tiwari', 'Kshitij Tiwari', 'Senior Coordinator', 'BTECH/15135/24'),
-    committeeMember('nipun-sinha', 'Nipun Sinha', 'Senior Coordinator', 'BTECH/15217/24'),
-    committeeMember('akshay-kumar-keshav', 'Akshay Kumar Keshav', 'Junior Coordinator', 'BTECH/15184/25'),
-    committeeMember('amartya-prakash', 'Amartya Prakash', 'Junior Coordinator', 'BTECH/15259/25'),
-    committeeMember('armaan-sinha', 'Armaan Sinha', 'Junior Coordinator', 'BTECH/15200/25'),
-    committeeMember('aryan-nirala', 'Aryan Nirala', 'Junior Coordinator', 'BTECH/15272/25'),
-    committeeMember('asmit-arya', 'Asmit Arya', 'Junior Coordinator', 'BTECH/15182/25'),
-    committeeMember('daksha-chandra', 'Daksha Chandra', 'Junior Coordinator', 'IMH/15008/25'),
-    committeeMember('hridayesh', 'Hridayesh', 'Junior Coordinator', 'BTECH/15219/25'),
-    committeeMember('kumar-tanishq', 'Kumar Tanishq', 'Junior Coordinator', 'BTECH/15271/25'),
-    committeeMember('suryansh-garg', 'Suryansh Garg', 'Junior Coordinator', 'IMH/15017/25'),
-    committeeMember('saumya-kumari', 'Saumya Kumari', 'Core Executive', 'BTECH/15014/23', 'Manager'),
-    committeeMember('kishlaya-sinha', 'Kishlaya Sinha', 'Core Executive', 'BTECH/15001/23', 'Co-Manager'),
-    committeeMember('kalpana-sangwan', 'Kalpana Sangwan', 'Core Executive', 'BTECH/15031/23', 'Design Head'),
-    committeeMember('sneha-sharan', 'Sneha Sharan', 'Core Executive', 'BTECH/15126/23', 'Public Relations Head'),
-    committeeMember('nidhi-sinha', 'Nidhi Sinha', 'Core Executive', 'BTECH/15197/23', 'Human Resource Head'),
-    committeeMember('pratik-raj', 'Pratik Raj', 'Core Executive', 'BTECH/15189/23', 'Event Head'),
+    committeeMember('nipun-sinha', 'Nipun Sinha', 'President', 'BTECH/15217/24', 'President', 0),
+    committeeMember('aayush-arya', 'Aayush Arya', 'Core Executive', 'BTECH/15206/24', 'Vice President', 1),
+    committeeMember('aayush-babu', 'Aayush Babu', 'Core Executive', 'BTECH/15226/24', 'Vice President', 2),
+    committeeMember('aditi-maharor', 'Aditi Maharor', 'Core Executive', 'BTECH/15173/24', 'Secretary', 3),
+    committeeMember('abhijeet-saharan', 'Abhijeet Saharan', 'Core Executive', '', 'Event Head', 4),
+    committeeMember('nidhi-karn', 'Nidhi Karn', 'Core Executive', '', 'PR Head', 5),
+    committeeMember('ashutosh-kumar', 'Ashutosh Kumar', 'Senior Coordinator', 'BTECH/15197/24', 'Senior Coordinator', 3),
+    committeeMember('kshitij-tiwari', 'Kshitij Tiwari', 'Senior Coordinator', 'BTECH/15135/24', 'Senior Coordinator', 4),
+    committeeMember('akshay-kumar-keshav', 'Akshay Kumar Keshav', 'Junior Coordinator', 'BTECH/15184/25', 'Junior Coordinator', 6),
+    committeeMember('amartya-prakash', 'Amartya Prakash', 'Junior Coordinator', 'BTECH/15259/25', 'Junior Coordinator', 7),
+    committeeMember('armaan-sinha', 'Armaan Sinha', 'Junior Coordinator', 'BTECH/15200/25', 'Junior Coordinator', 8),
+    committeeMember('aryan-nirala', 'Aryan Nirala', 'Junior Coordinator', 'BTECH/15272/25', 'Junior Coordinator', 9),
+    committeeMember('asmit-arya', 'Asmit Arya', 'Junior Coordinator', 'BTECH/15182/25', 'Junior Coordinator', 10),
+    committeeMember('daksha-chandra', 'Daksha Chandra', 'Junior Coordinator', 'IMH/15008/25', 'Junior Coordinator', 11),
+    committeeMember('hridayesh', 'Hridayesh', 'Junior Coordinator', 'BTECH/15219/25', 'Junior Coordinator', 12),
+    committeeMember('kumar-tanishq', 'Kumar Tanishq', 'Junior Coordinator', 'BTECH/15271/25', 'Junior Coordinator', 13),
+    committeeMember('suryansh-garg', 'Suryansh Garg', 'Junior Coordinator', 'IMH/15017/25', 'Junior Coordinator', 14),
 ];
 
 function officerPhoto(officer: ClubOfficer) {
     const key = officer.name.trim().toLocaleLowerCase('en');
-    return CLUB_OFFICER_PHOTOS[key]
-        ?? officer.photoUrl
+    return officer.photoUrl
+        ?? CLUB_OFFICER_PHOTOS[key]
         ?? localResourceImage(officer.imageUrl, '/resources/people/default-avatar.svg');
 }
 
@@ -67,6 +63,10 @@ function OfficerCarousel({title, officers}: { title: string; officers: ClubOffic
                 <p className="border border-[#33343b] bg-[#0c0e14] p-5 text-sm text-[#8f96a3]">
                     No {title.toLowerCase()} profiles have been added yet.
                 </p>
+            ) : sortedOfficers.length <= 2 ? (
+                <div className={`mx-auto grid gap-6 ${sortedOfficers.length === 1 ? 'max-w-xs grid-cols-1' : 'max-w-lg grid-cols-1 sm:grid-cols-2'}`}>
+                    {sortedOfficers.map((officer) => <CoreExecutiveCard key={officer.id} officer={officer}/>)}
+                </div>
             ) : (
                 <div className="relative mx-auto h-[27rem] max-w-3xl overflow-hidden sm:h-[29rem] lg:h-[30rem]"
                      aria-roledescription="carousel">
@@ -99,10 +99,9 @@ function OfficerCarousel({title, officers}: { title: string; officers: ClubOffic
                                         className="object-contain"
                                     />
                                 </div>
-                                <div className="min-h-24 border-t border-[#33343b] p-3 sm:p-4">
+                                <div className="border-t border-[#33343b] p-3 sm:p-4">
                                     <h4 className="truncate font-headline-sm uppercase text-white">{officer.name}</h4>
                                     <p className="mt-1 truncate font-label-mono-sm text-xs uppercase text-[#cdf200]">{officer.role}</p>
-                                    <p className="mt-1 truncate text-xs text-[#8f96a3]">Roll No: {officer.rollNo}</p>
                                 </div>
                             </article>
                         );
@@ -122,36 +121,46 @@ function OfficerCarousel({title, officers}: { title: string; officers: ClubOffic
     );
 }
 
-function CoreExecutiveGrid({officers}: { officers: ClubOfficer[] }) {
-    const leadership = officers
-        .filter((officer) => ['manager', 'co-manager'].includes(officer.role.trim().toLowerCase()))
-        .sort((left, right) => {
-            const order = (role: string) => role.trim().toLowerCase() === 'manager' ? 0 : 1;
-            return order(left.role) - order(right.role) || left.name.localeCompare(right.name, 'en', {sensitivity: 'base'});
-        });
-    const heads = officers
-        .filter((officer) => !['manager', 'co-manager'].includes(officer.role.trim().toLowerCase()))
-        .sort((left, right) => left.name.localeCompare(right.name, 'en', {sensitivity: 'base'}));
+function CoreExecutiveGrid({officers, showHeading = false}: { officers: ClubOfficer[]; showHeading?: boolean }) {
+    const sorted = [...officers].sort(
+        (left, right) => (left.order ?? 0) - (right.order ?? 0) || left.name.localeCompare(right.name, 'en', {sensitivity: 'base'})
+    );
+    const presidents = sorted.filter(
+        (officer) => officer.role.trim().toLowerCase() === 'president' || officer.group.trim().toLowerCase() === 'president'
+    );
+    const vicePresidents = sorted.filter(
+        (officer) => !presidents.includes(officer) && ['vice president', 'vp'].includes(officer.role.trim().toLowerCase())
+    );
+    const others = sorted.filter(
+        (officer) => !presidents.includes(officer) && !vicePresidents.includes(officer)
+    );
 
     return (
         <section className="space-y-4">
-            <div className="border-b border-[#33343b] pb-3">
-                <h3 className="font-headline-md uppercase text-white">Core Executive</h3>
-            </div>
-            {officers.length === 0 ? (
+            {showHeading && (
+                <div className="border-b border-[#33343b] pb-3">
+                    <h3 className="font-headline-md uppercase text-white">Core Executive</h3>
+                </div>
+            )}
+            {sorted.length === 0 ? (
                 <p className="border border-[#33343b] bg-[#0c0e14] p-5 text-sm text-[#8f96a3]">
-                    No Core Executive profiles have been added yet.
+                    No executive profiles have been added yet.
                 </p>
             ) : (
                 <div className="space-y-8">
-                    {leadership.length > 0 && (
-                        <div className="mx-auto grid max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2">
-                            {leadership.map((officer) => <CoreExecutiveCard key={officer.id} officer={officer}/>)}
+                    {presidents.length > 0 && (
+                        <div className="mx-auto grid max-w-xs grid-cols-1 gap-6">
+                            {presidents.map((officer) => <CoreExecutiveCard key={officer.id} officer={officer}/>)}
                         </div>
                     )}
-                    {heads.length > 0 && (
+                    {vicePresidents.length > 0 && (
+                        <div className="mx-auto grid max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2">
+                            {vicePresidents.map((officer) => <CoreExecutiveCard key={officer.id} officer={officer}/>)}
+                        </div>
+                    )}
+                    {others.length > 0 && (
                         <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                            {heads.map((officer) => <CoreExecutiveCard key={officer.id} officer={officer}/>)}
+                            {others.map((officer) => <CoreExecutiveCard key={officer.id} officer={officer}/>)}
                         </div>
                     )}
                 </div>
@@ -173,10 +182,9 @@ function CoreExecutiveCard({officer}: { officer: ClubOfficer }) {
                     className="object-contain"
                 />
             </div>
-            <div className="min-h-24 border-t border-[#33343b] p-3 sm:p-4">
+            <div className="border-t border-[#33343b] p-3 sm:p-4">
                 <h4 className="truncate font-headline-sm uppercase text-white">{officer.name}</h4>
                 <p className="mt-1 truncate font-label-mono-sm text-xs uppercase text-[#cdf200]">{officer.role}</p>
-                <p className="mt-1 truncate text-xs text-[#8f96a3]">Roll No: {officer.rollNo}</p>
             </div>
         </article>
     );
@@ -193,19 +201,19 @@ export default function AboutPage() {
                 if (!response.ok) throw new Error('Unable to load committee information.');
                 const data = await response.json();
                 if (active && Array.isArray(data.officers)) {
-                    const databaseOfficers = data.officers as ClubOfficer[];
-                    const databaseNames = new Set(databaseOfficers.map((officer) => officer.name.trim().toLocaleLowerCase('en')));
-                    setOfficers([
-                        ...databaseOfficers.map((officer) => ({
+                    const activeOfficers = (data.officers as ClubOfficer[])
+                        .filter((officer) => !officer.isArchived)
+                        .map((officer) => ({
                             ...officer,
                             group: officer.group ?? (
                                 ['President', 'Senior Coordinator', 'Junior Coordinator'].includes(officer.role)
                                     ? officer.role
-                                    : 'Senior Coordinator'
+                                    : 'Core Executive'
                             ),
-                        })),
-                        ...committeeFallback.filter((officer) => !databaseNames.has(officer.name.toLocaleLowerCase('en'))),
-                    ]);
+                        }));
+                    if (activeOfficers.length > 0) {
+                        setOfficers(activeOfficers);
+                    }
                 }
             })
             .catch((error: unknown) => {
@@ -334,14 +342,23 @@ export default function AboutPage() {
                     <span className="font-label-mono-sm text-[#8f96a3] text-xs">ELECTED BY MEMBERSHIP</span>
                 </div>
 
-                <div className="space-y-10">
-                    <CoreExecutiveGrid
-                        officers={officers.filter((officer) => officer.group.trim().toLowerCase() === 'core executive')}/>
-                    <OfficerCarousel title="Senior Coordinator"
-                                     officers={officers.filter((officer) => officer.group.trim().toLowerCase() === 'senior coordinator')}/>
-                    <OfficerCarousel title="Junior Coordinator"
-                                     officers={officers.filter((officer) => officer.group.trim().toLowerCase() === 'junior coordinator')}/>
-                </div>
+                {(() => {
+                    const seniorCoordinators = officers.filter((officer) => officer.group.trim().toLowerCase() === 'senior coordinator');
+                    const juniorCoordinators = officers.filter((officer) => officer.group.trim().toLowerCase() === 'junior coordinator');
+                    const executiveOfficers = officers.filter((officer) => !['senior coordinator', 'junior coordinator'].includes(officer.group.trim().toLowerCase()));
+                    const hasCoordinators = seniorCoordinators.length > 0 || juniorCoordinators.length > 0;
+                    return (
+                        <div className="space-y-10">
+                            <CoreExecutiveGrid officers={executiveOfficers} showHeading={hasCoordinators}/>
+                            {seniorCoordinators.length > 0 && (
+                                <OfficerCarousel title="Senior Coordinator" officers={seniorCoordinators}/>
+                            )}
+                            {juniorCoordinators.length > 0 && (
+                                <OfficerCarousel title="Junior Coordinator" officers={juniorCoordinators}/>
+                            )}
+                        </div>
+                    );
+                })()}
             </section>
 
             {/* 4. CALL TO ACTION */}

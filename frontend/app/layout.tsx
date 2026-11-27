@@ -23,13 +23,13 @@ export const metadata: Metadata = {
     title: "BITPeSports | Campus Gaming & Collegiate Esports",
     description: "Join the student-led campus esports community for competitive teams, casual lobbies, tournaments, and gaming events.",
     url: SITE_ORIGIN,
-    images: [{ url: "/resources/about/esports-arena.jpg", width: 1200, height: 800, alt: "A player competing at a gaming station in an esports arena" }],
+    images: [{ url: "/resources/about/esports-arena.webp", width: 1200, height: 800, alt: "A player competing at a gaming station in an esports arena" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "BITPeSports | Campus Gaming & Collegiate Esports",
     description: "Join the student-led campus esports community for competitive teams, casual lobbies, tournaments, and gaming events.",
-    images: ["/resources/about/esports-arena.jpg"],
+    images: ["/resources/about/esports-arena.webp"],
   },
 };
 

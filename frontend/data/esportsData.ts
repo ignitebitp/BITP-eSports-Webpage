@@ -169,32 +169,43 @@ export interface ClubOfficer {
   tag: string;
   discord: string;
   imageUrl: string;
+  order?: number;
+  isArchived?: boolean;
   photoUrl?: string | null;
 }
 
 export const CLUB_OFFICER_PHOTOS: Record<string, string> = {
-  'aayush arya': '/resources/people/aayush-arya-senior-coordinator.webp',
-  'aayush babu': '/resources/people/aayush-babu-senior-coordinator.webp',
-  'aditi mahror': '/resources/people/aditi-mahror-senior-coordinator.webp',
-  'akshay kumar keshav': '/resources/people/akshay-kumar-keshav-junior-coordinator.webp',
-  'ashutosh kumar': '/resources/people/ashutosh-kumar-senior-coordinator.webp',
-  'armaan sinha': '/resources/people/armaan-sinha-junior-coordinator.webp',
-  'amartya prakash': '/resources/people/amartya-prakash-junior-coordinator.webp',
-  'asmit arya': '/resources/people/asmit-arya-junior-coordinator.webp',
-  'aryan nirala': '/resources/people/aryan-nirala-junior-coordinator.webp',
-  'daksha chandra': '/resources/people/daksha-chandra-junior-coordinator.webp',
-  'hridayesh': '/resources/people/hridayesh-junior-coordinator.webp',
-  'kshitij tiwari': '/resources/people/kshitij-tiwari-senior-coordinator.webp',
-  'kumar tanishq': '/resources/people/kumar-tanishq-junior-coordinator.webp',
-  'nipun sinha': '/resources/people/nipun-sinha-senior-coordinator.webp',
-  'suryansh garg': '/resources/people/suryansh-garg-junior-coordinator.webp',
-  'saumya kumari': '/resources/people/saumya-kumari-manager.webp',
-  'kalpana sangwan': '/resources/people/kalpana-sangwan-design-head.webp',
-  'sneha sharan': '/resources/people/sneha-sharan-public-relations-head.webp',
-  'kishlaya sinha': '/resources/people/kishlaya-sinha-comanager.webp',
-  'pratik raj': '/resources/people/pratik-raj-event-head.webp',
-  'nidhi sinha':'/resources/people/nidhi-sinha-human-resource-manager.webp',
+  // Post holders
+  'nipun': '/resources/people/post-holders/nipun-sinha.webp',
+  'nipun sinha': '/resources/people/post-holders/nipun-sinha.webp',
+  'aayush arya': '/resources/people/post-holders/aayush-arya.webp',
+  'aayush babu': '/resources/people/post-holders/aayush-babu.webp',
+  'aditi maharor': '/resources/people/post-holders/aditi-maharor.webp',
+  'aditi mahror': '/resources/people/post-holders/aditi-maharor.webp',
+  'abhijeet saharan': '/resources/people/post-holders/abhijeet-saharan.webp',
 
+  // Senior coordinators
+  'ashutosh kumar': '/resources/people/senior-coordinators/ashutosh-kumar.webp',
+  'kshitij tiwari': '/resources/people/senior-coordinators/kshitij-tiwari.webp',
+
+  // Junior coordinators
+  'akshay kumar keshav': '/resources/people/junior-coordinators/akshay-kumar-keshav.webp',
+  'amartya prakash': '/resources/people/junior-coordinators/amartya-prakash.webp',
+  'armaan sinha': '/resources/people/junior-coordinators/armaan-sinha.webp',
+  'aryan nirala': '/resources/people/junior-coordinators/aryan-nirala.webp',
+  'asmit arya': '/resources/people/junior-coordinators/asmit-arya.webp',
+  'daksha chandra': '/resources/people/junior-coordinators/daksha-chandra.webp',
+  'hridayesh': '/resources/people/junior-coordinators/hridayesh.webp',
+  'kumar tanishq': '/resources/people/junior-coordinators/kumar-tanishq.webp',
+  'suryansh garg': '/resources/people/junior-coordinators/suryansh-garg.webp',
+
+  // Archived post holders
+  'saumya kumari': '/resources/people/archived/saumya-kumari.webp',
+  'kishlaya sinha': '/resources/people/archived/kishlaya-sinha.webp',
+  'kalpana sangwan': '/resources/people/archived/kalpana-sangwan.webp',
+  'sneha sharan': '/resources/people/archived/sneha-sharan.webp',
+  'nidhi sinha': '/resources/people/archived/nidhi-sinha.webp',
+  'pratik raj': '/resources/people/archived/pratik-raj.webp',
 };
 
 export interface ClubTeamMember {
@@ -235,9 +246,9 @@ export interface ContactSubmission {
 // ABOUT US CONFIGURABLE ASSETS & IMAGES
 // -------------------------------------------------------------
 export const ABOUT_PAGE_ASSETS = {
-  photo1: '/resources/about/esports-arena.jpg',
-  photo2: '/resources/about/broadcast-studio.jpg',
-  photo3: '/resources/about/campus-gaming.jpg',
+  photo1: '/resources/about/esports-arena.webp',
+  photo2: '/resources/about/broadcast-studio.webp',
+  photo3: '/resources/about/campus-gaming.webp',
 };
 
 export const LOCAL_GAME_ART: Record<string, string> = {

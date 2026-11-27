@@ -6,6 +6,7 @@ const OFFICER_GROUPS = ["President", "Core Executive", "Senior Coordinator", "Ju
 export async function GET() {
   try {
     const officers = await prisma.officer.findMany({
+      where: { isArchived: false },
       orderBy: { order: "asc" },
       take: 100,
     });

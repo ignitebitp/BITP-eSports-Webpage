@@ -51,12 +51,16 @@ function officerData(body: Record<string, unknown>, partial = false) {
   }
   if (body.name !== undefined || !partial) data.name = requiredText(body.name, "name", 120);
   if (body.rollNo !== undefined || !partial) {
-    const rollNo = requiredText(body.rollNo, "Roll number", 40);
-    const parts = rollNo.split("/").map((part) => part.trim());
-    if (parts.length !== 3 || !/^[A-Za-z]+$/.test(parts[0]) || !/^\d{1,12}$/.test(parts[1]) || !/^\d{2,4}$/.test(parts[2])) {
-      throw new ApiInputError("Roll number must use Department/Unique number/Enrollment year (for example, BTECH/15272/25).");
+    const rawRollNo = typeof body.rollNo === "string" ? body.rollNo.trim() : "";
+    if (!rawRollNo) {
+      data.rollNo = "";
+    } else {
+      const parts = rawRollNo.split("/").map((part) => part.trim());
+      if (parts.length !== 3 || !/^[A-Za-z]+$/.test(parts[0]) || !/^\d{1,12}$/.test(parts[1]) || !/^\d{2,4}$/.test(parts[2])) {
+        throw new ApiInputError("Roll number must use Department/Unique number/Enrollment year (for example, BTECH/15272/25).");
+      }
+      data.rollNo = `${parts[0].toUpperCase()}/${parts[1]}/${parts[2]}`;
     }
-    data.rollNo = `${parts[0].toUpperCase()}/${parts[1]}/${parts[2]}`;
   }
   if (body.role !== undefined || !partial) data.role = requiredText(body.role, "Post", 100);
   if (body.group !== undefined || !partial) {
@@ -67,6 +71,11 @@ function officerData(body: Record<string, unknown>, partial = false) {
     data.group = group;
   }
   if (body.order !== undefined || !partial) data.order = optionalInteger(body.order, "Display order", 0, 0, 10_000);
+  if (body.isArchived !== undefined) {
+    data.isArchived = body.isArchived === true;
+  } else if (!partial) {
+    data.isArchived = false;
+  }
   return data;
 }
 

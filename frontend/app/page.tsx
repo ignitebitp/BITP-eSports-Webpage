@@ -151,7 +151,7 @@ export default function Home() {
 
           <figure className="lg:col-span-5 relative isolate h-[22rem] sm:h-[28rem] lg:h-full min-h-[24rem] overflow-hidden border border-[#3b4252] bg-[#12141a] shadow-2xl shadow-black/40">
             <Image
-              src="/resources/about/esports-arena.jpg"
+              src="/resources/about/esports-arena.webp"
               alt="A player competing at a gaming station in an esports arena"
               fill
               preload

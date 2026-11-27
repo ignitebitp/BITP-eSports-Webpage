@@ -118,7 +118,7 @@ export default function Navbar() {
             className="font-headline-md tracking-wider uppercase text-[#e2e2ea] font-bold flex items-center gap-2 group hover:text-white transition-colors"
           >
             <Image
-              src="/resources/brand/BITPeSports-logo.jpg"
+              src="/resources/brand/BITPeSports-logo.webp"
               alt=""
               width={32}
               height={32}

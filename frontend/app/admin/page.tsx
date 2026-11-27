@@ -145,10 +145,11 @@ const resources: Record<ResourceKey, Resource> = {
       { name: 'name', label: 'Name', required: true },
       { name: 'group', label: 'Committee section', type: 'select', options: ['President', 'Core Executive', 'Senior Coordinator', 'Junior Coordinator'], required: true },
       { name: 'role', label: 'Post', required: true, maxLength: 100 },
-      { name: 'department', label: 'Department (A)', required: true, maxLength: 20, pattern: '[A-Za-z]+' },
-      { name: 'studentNumber', label: 'Unique number (B)', required: true, maxLength: 12, pattern: '[0-9]+', inputMode: 'numeric' },
-      { name: 'enrollmentYear', label: 'Enrollment year (C)', required: true, maxLength: 4, pattern: '[0-9]{2,4}', inputMode: 'numeric' },
+      { name: 'department', label: 'Department (A)', maxLength: 20, pattern: '[A-Za-z]+' },
+      { name: 'studentNumber', label: 'Unique number (B)', maxLength: 12, pattern: '[0-9]+', inputMode: 'numeric' },
+      { name: 'enrollmentYear', label: 'Enrollment year (C)', maxLength: 4, pattern: '[0-9]{2,4}', inputMode: 'numeric' },
       { name: 'order', label: 'Display order', type: 'number' },
+      { name: 'isArchived', label: 'Archive post holder (hide from public page)', type: 'checkbox' },
     ],
   },
   achievements: {
@@ -799,7 +800,13 @@ export default function AdminPage() {
         const department = String(form.department ?? '').trim().toUpperCase();
         const studentNumber = String(form.studentNumber ?? '').trim();
         const enrollmentYear = String(form.enrollmentYear ?? '').trim();
-        body.rollNo = `${department}/${studentNumber}/${enrollmentYear}`;
+        if (!department && !studentNumber && !enrollmentYear) {
+          body.rollNo = '';
+        } else if (department && studentNumber && enrollmentYear) {
+          body.rollNo = `${department}/${studentNumber}/${enrollmentYear}`;
+        } else {
+          throw new Error('Enter all three roll number parts (Department, Unique number, Enrollment year) or leave all three blank.');
+        }
         delete body.department;
         delete body.studentNumber;
         delete body.enrollmentYear;
@@ -1238,6 +1245,9 @@ export default function AdminPage() {
                     <div className="min-w-0">
                       <h3 className="break-words font-semibold text-white">{title}</h3>
                       {summary && <p className="mt-1 break-words text-sm text-[#8f96a3]">{summary}</p>}
+                      {active === 'officers' && entry.isArchived === true && (
+                        <p className="mt-1 text-xs font-bold uppercase text-[#8f96a3]">Archived</p>
+                      )}
                       {active === 'results' && typeof entry.eventId === 'string' && entry.eventId && (
                         <p className="mt-1 text-xs font-bold uppercase text-[#cdf200]">Linked to event report</p>
                       )}

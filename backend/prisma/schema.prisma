@@ -165,22 +165,24 @@ model GameTitle {
 }
 
 model Officer {
-  id        String   @id @default(uuid())
-  name      String
-  handle    String
-  role      String
-  group     String   @default("Senior Coordinator")
-  rollNo    String   @default("")
-  yearMajor String
-  tag       String
-  discord   String
-  imageUrl  String
-  order     Int      @default(0)
-  photo     OfficerPhoto?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id         String        @id @default(uuid())
+  name       String
+  handle     String
+  role       String
+  group      String        @default("Senior Coordinator")
+  rollNo     String        @default("")
+  yearMajor  String
+  tag        String
+  discord    String
+  imageUrl   String
+  order      Int           @default(0)
+  isArchived Boolean       @default(false)
+  photo      OfficerPhoto?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
 
   @@index([order])
+  @@index([isArchived, order])
 }
 
 model OfficerPhoto {
