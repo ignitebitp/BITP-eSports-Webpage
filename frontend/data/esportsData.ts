@@ -1,3 +1,5 @@
+import teamSectionData from './team-section.json';
+
 export interface ClubGame {
   id: string;
   name: string;
@@ -158,6 +160,26 @@ export function isEventEndedIST(event: TournamentEvent, now: Date = new Date()):
 }
 
 
+export interface TeamMemberSocials {
+  linkedin?: string;
+  website?: string;
+}
+
+export interface TeamSectionMember {
+  name: string;
+  post: string;
+  role: string;
+  image: string;
+  socials?: TeamMemberSocials;
+}
+
+export interface TeamSectionData {
+  executiveBoard: TeamSectionMember[];
+  seniorCoordinators: TeamSectionMember[];
+  juniorCoordinators: TeamSectionMember[];
+  archived: TeamSectionMember[];
+}
+
 export interface ClubOfficer {
   id: string;
   name: string;
@@ -172,41 +194,65 @@ export interface ClubOfficer {
   order?: number;
   isArchived?: boolean;
   photoUrl?: string | null;
+  socials?: TeamMemberSocials;
 }
 
-export const CLUB_OFFICER_PHOTOS: Record<string, string> = {
-  // Post holders
-  'nipun': '/resources/people/post-holders/nipun-sinha.webp',
-  'nipun sinha': '/resources/people/post-holders/nipun-sinha.webp',
-  'aayush arya': '/resources/people/post-holders/aayush-arya.webp',
-  'aayush babu': '/resources/people/post-holders/aayush-babu.webp',
-  'aditi maharor': '/resources/people/post-holders/aditi-maharor.webp',
-  'aditi mahror': '/resources/people/post-holders/aditi-maharor.webp',
-  'abhijeet saharan': '/resources/people/post-holders/abhijeet-saharan.webp',
+export const TEAM_SECTION: TeamSectionData = teamSectionData;
 
-  // Senior coordinators
-  'ashutosh kumar': '/resources/people/senior-coordinators/ashutosh-kumar.webp',
-  'kshitij tiwari': '/resources/people/senior-coordinators/kshitij-tiwari.webp',
+const ALL_TEAM_ENTRIES: TeamSectionMember[] = [
+  ...TEAM_SECTION.executiveBoard,
+  ...TEAM_SECTION.seniorCoordinators,
+  ...TEAM_SECTION.juniorCoordinators,
+  ...TEAM_SECTION.archived,
+];
 
-  // Junior coordinators
-  'akshay kumar keshav': '/resources/people/junior-coordinators/akshay-kumar-keshav.webp',
-  'amartya prakash': '/resources/people/junior-coordinators/amartya-prakash.webp',
-  'armaan sinha': '/resources/people/junior-coordinators/armaan-sinha.webp',
-  'aryan nirala': '/resources/people/junior-coordinators/aryan-nirala.webp',
-  'asmit arya': '/resources/people/junior-coordinators/asmit-arya.webp',
-  'daksha chandra': '/resources/people/junior-coordinators/daksha-chandra.webp',
-  'hridayesh': '/resources/people/junior-coordinators/hridayesh.webp',
-  'kumar tanishq': '/resources/people/junior-coordinators/kumar-tanishq.webp',
-  'suryansh garg': '/resources/people/junior-coordinators/suryansh-garg.webp',
-
-  // Archived post holders
-  'saumya kumari': '/resources/people/archived/saumya-kumari.webp',
-  'kishlaya sinha': '/resources/people/archived/kishlaya-sinha.webp',
-  'kalpana sangwan': '/resources/people/archived/kalpana-sangwan.webp',
-  'sneha sharan': '/resources/people/archived/sneha-sharan.webp',
-  'nidhi sinha': '/resources/people/archived/nidhi-sinha.webp',
-  'pratik raj': '/resources/people/archived/pratik-raj.webp',
+const OFFICER_NAME_ALIASES: Record<string, string[]> = {
+  'nipun sinha': ['nipun'],
+  'aditi maharor': ['aditi mahror'],
 };
+
+function officerLookupKeys(name: string): string[] {
+  const base = name.trim().toLocaleLowerCase('en');
+  return [base, ...(OFFICER_NAME_ALIASES[base] ?? [])];
+}
+
+function officerSlug(name: string): string {
+  return name.trim().toLocaleLowerCase('en').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+export const CLUB_OFFICER_PHOTOS: Record<string, string> = Object.fromEntries(
+  ALL_TEAM_ENTRIES.flatMap((member) =>
+    officerLookupKeys(member.name).map((key) => [key, member.image] as const)
+  )
+);
+
+export const CLUB_OFFICER_SOCIALS: Record<string, TeamMemberSocials> = Object.fromEntries(
+  ALL_TEAM_ENTRIES.flatMap((member) => {
+    const socials = member.socials;
+    if (!socials) return [];
+    return officerLookupKeys(member.name).map((key) => [key, socials] as const);
+  })
+);
+
+export const TEAM_SECTION_OFFICERS: ClubOfficer[] = [
+  ...TEAM_SECTION.executiveBoard,
+  ...TEAM_SECTION.seniorCoordinators,
+  ...TEAM_SECTION.juniorCoordinators,
+].map((member, index) => ({
+  id: officerSlug(member.name),
+  name: member.name,
+  handle: '',
+  role: member.role,
+  group: member.post,
+  rollNo: '',
+  yearMajor: '',
+  tag: '',
+  discord: '',
+  imageUrl: member.image,
+  order: index,
+  isArchived: false,
+  socials: member.socials,
+}));
 
 export interface ClubTeamMember {
   id: string;

@@ -1,40 +1,16 @@
 'use client';
 
-import {useEffect, useMemo, useState} from 'react';
+import {useEffect, useState} from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {useEsportsModal} from '@/context/ModalContext';
 import {
-    CLUB_PILLARS, ABOUT_PAGE_ASSETS, CONTACT_INFO, CLUB_OFFICER_PHOTOS, type ClubOfficer,
-    localResourceImage,
+    CLUB_PILLARS, ABOUT_PAGE_ASSETS, CONTACT_INFO, CLUB_OFFICER_PHOTOS, CLUB_OFFICER_SOCIALS,
+    TEAM_SECTION_OFFICERS, type ClubOfficer, localResourceImage,
 } from '@/data/esportsData';
 import {
-    Calendar, ChevronLeft, ChevronRight, Gamepad2, MessageSquare,
+    Calendar, Gamepad2, Globe, MessageSquare,
 } from 'lucide-react';
-
-const carouselOffsets = [-1, 0, 1, 2] as const;
-const committeeMember = (id: string, name: string, group: string, rollNo: string, role = group, order = 0): ClubOfficer => ({
-    id, name, handle: '', role, group, rollNo, yearMajor: '', tag: '', discord: '', imageUrl: '', order,
-});
-const committeeFallback: ClubOfficer[] = [
-    committeeMember('nipun-sinha', 'Nipun Sinha', 'President', 'BTECH/15217/24', 'President', 0),
-    committeeMember('aayush-arya', 'Aayush Arya', 'Core Executive', 'BTECH/15206/24', 'Vice President', 1),
-    committeeMember('aayush-babu', 'Aayush Babu', 'Core Executive', 'BTECH/15226/24', 'Vice President', 2),
-    committeeMember('aditi-maharor', 'Aditi Maharor', 'Core Executive', 'BTECH/15173/24', 'Secretary', 3),
-    committeeMember('abhijeet-saharan', 'Abhijeet Saharan', 'Core Executive', '', 'Event Head', 4),
-    committeeMember('nidhi-karn', 'Nidhi Karn', 'Core Executive', '', 'PR Head', 5),
-    committeeMember('ashutosh-kumar', 'Ashutosh Kumar', 'Senior Coordinator', 'BTECH/15197/24', 'Senior Coordinator', 3),
-    committeeMember('kshitij-tiwari', 'Kshitij Tiwari', 'Senior Coordinator', 'BTECH/15135/24', 'Senior Coordinator', 4),
-    committeeMember('akshay-kumar-keshav', 'Akshay Kumar Keshav', 'Junior Coordinator', 'BTECH/15184/25', 'Junior Coordinator', 6),
-    committeeMember('amartya-prakash', 'Amartya Prakash', 'Junior Coordinator', 'BTECH/15259/25', 'Junior Coordinator', 7),
-    committeeMember('armaan-sinha', 'Armaan Sinha', 'Junior Coordinator', 'BTECH/15200/25', 'Junior Coordinator', 8),
-    committeeMember('aryan-nirala', 'Aryan Nirala', 'Junior Coordinator', 'BTECH/15272/25', 'Junior Coordinator', 9),
-    committeeMember('asmit-arya', 'Asmit Arya', 'Junior Coordinator', 'BTECH/15182/25', 'Junior Coordinator', 10),
-    committeeMember('daksha-chandra', 'Daksha Chandra', 'Junior Coordinator', 'IMH/15008/25', 'Junior Coordinator', 11),
-    committeeMember('hridayesh', 'Hridayesh', 'Junior Coordinator', 'BTECH/15219/25', 'Junior Coordinator', 12),
-    committeeMember('kumar-tanishq', 'Kumar Tanishq', 'Junior Coordinator', 'BTECH/15271/25', 'Junior Coordinator', 13),
-    committeeMember('suryansh-garg', 'Suryansh Garg', 'Junior Coordinator', 'IMH/15017/25', 'Junior Coordinator', 14),
-];
 
 function officerPhoto(officer: ClubOfficer) {
     const key = officer.name.trim().toLocaleLowerCase('en');
@@ -43,81 +19,115 @@ function officerPhoto(officer: ClubOfficer) {
         ?? localResourceImage(officer.imageUrl, '/resources/people/default-avatar.svg');
 }
 
-function OfficerCarousel({title, officers}: { title: string; officers: ClubOfficer[] }) {
-    const [index, setIndex] = useState(0);
-    const sortedOfficers = useMemo(
-        () => [...officers].sort((left, right) => left.name.localeCompare(right.name, 'en', {sensitivity: 'base'})),
-        [officers]
-    );
+function officerSocials(officer: ClubOfficer) {
+    const key = officer.name.trim().toLocaleLowerCase('en');
+    return officer.socials ?? CLUB_OFFICER_SOCIALS[key];
+}
 
-    const move = (direction: -1 | 1) => {
-        setIndex((current) => (current + direction + sortedOfficers.length) % sortedOfficers.length);
-    };
+function SectionLabel({title}: { title: string }) {
+    return (
+        <div className="flex items-center space-x-3 mb-8">
+            <div className="w-6 h-[2px] bg-[#cdf200]"/>
+            <h3 className="text-xs font-label-mono-sm uppercase tracking-[0.2em] text-[#cdf200]">
+                {title}
+            </h3>
+        </div>
+    );
+}
+
+function TeamMemberCard({
+    officer,
+    size = 'compact',
+}: {
+    officer: ClubOfficer;
+    size?: 'featured' | 'compact';
+}) {
+    const isFeatured = size === 'featured';
+    const socials = officerSocials(officer);
+    const linkedin = socials?.linkedin?.trim();
+    const website = socials?.website?.trim();
+    const hasSocials = Boolean(linkedin || website);
 
     return (
-        <section className="space-y-4">
-            <div className="flex items-center justify-between border-b border-[#33343b] pb-3">
-                <h3 className="font-headline-md uppercase text-white">{title}</h3>
+        <article className="relative group flex justify-center flex-shrink-0">
+            <div
+                className={`box-content rounded-2xl overflow-hidden flex flex-col border border-white/10 border-t-[1.5px] border-t-white/30 bg-[#141720]/90 backdrop-blur-md group-hover:border-[#cdf200]/50 transition-all duration-300 flex-shrink-0 shadow-lg ${
+                    isFeatured ? 'w-[min(calc(100vw-3rem),300px)]' : 'w-[210px]'
+                }`}
+            >
+                <div
+                    className={`relative overflow-hidden bg-[#0e1319] flex-shrink-0 ${
+                        isFeatured ? 'w-full aspect-[3/4]' : 'w-[210px] h-[280px]'
+                    }`}
+                >
+                    <div
+                        className="relative w-full h-full select-none overflow-hidden transition-transform duration-700 group-hover:scale-105"
+                        style={{WebkitTouchCallout: 'none', WebkitUserSelect: 'none', userSelect: 'none'}}
+                    >
+                        <Image
+                            src={officerPhoto(officer)}
+                            alt={officer.name}
+                            fill
+                            sizes={isFeatured ? '300px' : '210px'}
+                            unoptimized
+                            draggable={false}
+                            className="object-cover object-top select-none"
+                        />
+                        <div aria-hidden="true" className="absolute inset-0 z-[1]"/>
+                    </div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0b0f14]/80 via-transparent to-transparent opacity-60 pointer-events-none"/>
+                    {hasSocials && (
+                        <div className="absolute bottom-3 left-3 z-10 flex items-center gap-2 opacity-0 translate-y-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0">
+                            {linkedin && (
+                                <a
+                                    href={linkedin}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    aria-label={`${officer.name} LinkedIn`}
+                                    className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-[#0b0f14]/85 text-white hover:border-[#cdf200] hover:text-[#cdf200] transition-colors"
+                                >
+                                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden="true">
+                                        <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+                                    </svg>
+                                </a>
+                            )}
+                            {website && (
+                                <a
+                                    href={website}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    aria-label={`${officer.name} Website`}
+                                    className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-[#0b0f14]/85 text-white hover:border-[#cdf200] hover:text-[#cdf200] transition-colors"
+                                >
+                                    <Globe className="h-3.5 w-3.5"/>
+                                </a>
+                            )}
+                        </div>
+                    )}
+                </div>
+                <div
+                    className={`text-center flex-1 flex flex-col justify-center gap-1.5 ${
+                        isFeatured ? 'p-4' : 'p-3'
+                    }`}
+                >
+                    <h4
+                        title={officer.name}
+                        className={`font-display font-bold text-white group-hover:text-[#cdf200] transition-colors line-clamp-2 leading-tight uppercase ${
+                            isFeatured ? 'text-base sm:text-lg' : 'text-xs sm:text-sm'
+                        }`}
+                    >
+                        {officer.name}
+                    </h4>
+                    <span
+                        className={`inline-block mx-auto rounded-full bg-white/5 border border-white/10 font-label-mono-sm uppercase tracking-wider text-[#cdf200] truncate max-w-full ${
+                            isFeatured ? 'px-3 py-0.5 text-[11px]' : 'px-2 py-0.5 text-[9px]'
+                        }`}
+                    >
+                        {officer.role}
+                    </span>
+                </div>
             </div>
-            {sortedOfficers.length === 0 ? (
-                <p className="border border-[#33343b] bg-[#0c0e14] p-5 text-sm text-[#8f96a3]">
-                    No {title.toLowerCase()} profiles have been added yet.
-                </p>
-            ) : sortedOfficers.length <= 2 ? (
-                <div className={`mx-auto grid gap-6 ${sortedOfficers.length === 1 ? 'max-w-xs grid-cols-1' : 'max-w-lg grid-cols-1 sm:grid-cols-2'}`}>
-                    {sortedOfficers.map((officer) => <CoreExecutiveCard key={officer.id} officer={officer}/>)}
-                </div>
-            ) : (
-                <div className="relative mx-auto h-[27rem] max-w-3xl overflow-hidden sm:h-[29rem] lg:h-[30rem]"
-                     aria-roledescription="carousel">
-                    <button
-                        type="button"
-                        aria-label={`Previous ${title.toLowerCase()}`}
-                        onClick={() => move(-1)}
-                        disabled={sortedOfficers.length < 2}
-                        className="absolute left-1 top-1/2 z-10 -translate-y-1/2 border border-[#33343b] bg-[#0c0e14]/95 p-3 text-white disabled:cursor-not-allowed disabled:opacity-40 sm:left-2 sm:p-4"
-                    >
-                        <ChevronLeft className="h-7 w-7 sm:h-8 sm:w-8"/>
-                    </button>
-                    {carouselOffsets.map((offset) => {
-                        const officerIndex = (index + offset + sortedOfficers.length) % sortedOfficers.length;
-                        const officer = sortedOfficers[officerIndex];
-                        return (
-                            <article
-                                key={`${offset}-${officer.id}-${index}`}
-                                aria-hidden={offset === -1 || offset === 2}
-                                className="officer-carousel-enter absolute top-0 w-[32%] border border-[#33343b] bg-[#191b22]"
-                                style={{left: `${17 + offset * 34}%`}}
-                            >
-                                <div className="relative aspect-[4/5] overflow-hidden bg-[#111319]">
-                                    <Image
-                                        src={officerPhoto(officer)}
-                                        alt={officer.name}
-                                        fill
-                                        sizes="(max-width: 768px) 38vw, 384px"
-                                        unoptimized
-                                        className="object-contain"
-                                    />
-                                </div>
-                                <div className="border-t border-[#33343b] p-3 sm:p-4">
-                                    <h4 className="truncate font-headline-sm uppercase text-white">{officer.name}</h4>
-                                    <p className="mt-1 truncate font-label-mono-sm text-xs uppercase text-[#cdf200]">{officer.role}</p>
-                                </div>
-                            </article>
-                        );
-                    })}
-                    <button
-                        type="button"
-                        aria-label={`Next ${title.toLowerCase()}`}
-                        onClick={() => move(1)}
-                        disabled={sortedOfficers.length < 2}
-                        className="absolute right-1 top-1/2 z-10 -translate-y-1/2 border border-[#33343b] bg-[#0c0e14]/95 p-3 text-white disabled:cursor-not-allowed disabled:opacity-40 sm:right-2 sm:p-4"
-                    >
-                        <ChevronRight className="h-7 w-7 sm:h-8 sm:w-8"/>
-                    </button>
-                </div>
-            )}
-        </section>
+        </article>
     );
 }
 
@@ -136,31 +146,27 @@ function CoreExecutiveGrid({officers, showHeading = false}: { officers: ClubOffi
     );
 
     return (
-        <section className="space-y-4">
-            {showHeading && (
-                <div className="border-b border-[#33343b] pb-3">
-                    <h3 className="font-headline-md uppercase text-white">Core Executive</h3>
-                </div>
-            )}
+        <section>
+            {showHeading && <SectionLabel title="Executive Board"/>}
             {sorted.length === 0 ? (
                 <p className="border border-[#33343b] bg-[#0c0e14] p-5 text-sm text-[#8f96a3]">
                     No executive profiles have been added yet.
                 </p>
             ) : (
-                <div className="space-y-8">
+                <div>
                     {presidents.length > 0 && (
-                        <div className="mx-auto grid max-w-xs grid-cols-1 gap-6">
-                            {presidents.map((officer) => <CoreExecutiveCard key={officer.id} officer={officer}/>)}
+                        <div className="flex justify-center max-w-[964px] mx-auto mb-10">
+                            {presidents.map((officer) => <TeamMemberCard key={officer.id} officer={officer} size="featured"/>)}
                         </div>
                     )}
                     {vicePresidents.length > 0 && (
-                        <div className="mx-auto grid max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2">
-                            {vicePresidents.map((officer) => <CoreExecutiveCard key={officer.id} officer={officer}/>)}
+                        <div className="flex flex-wrap justify-center gap-8 max-w-[964px] mx-auto mb-10">
+                            {vicePresidents.map((officer) => <TeamMemberCard key={officer.id} officer={officer} size="featured"/>)}
                         </div>
                     )}
                     {others.length > 0 && (
-                        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                            {others.map((officer) => <CoreExecutiveCard key={officer.id} officer={officer}/>)}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 justify-items-center max-w-[964px] mx-auto">
+                            {others.map((officer) => <TeamMemberCard key={officer.id} officer={officer} size="compact"/>)}
                         </div>
                     )}
                 </div>
@@ -169,30 +175,32 @@ function CoreExecutiveGrid({officers, showHeading = false}: { officers: ClubOffi
     );
 }
 
-function CoreExecutiveCard({officer}: { officer: ClubOfficer }) {
+function CoordinatorSection({title, officers}: { title: string; officers: ClubOfficer[] }) {
+    const sortedOfficers = [...officers].sort((left, right) =>
+        left.name.localeCompare(right.name, 'en', {sensitivity: 'base'})
+    );
+
     return (
-        <article className="border border-[#33343b] bg-[#191b22]">
-            <div className="relative aspect-[4/5] overflow-hidden bg-[#111319]">
-                <Image
-                    src={officerPhoto(officer)}
-                    alt={officer.name}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 384px"
-                    unoptimized
-                    className="object-contain"
-                />
+        <section>
+            <SectionLabel title={title}/>
+            <div
+                className={
+                    sortedOfficers.length >= 4
+                        ? 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 justify-items-center max-w-[964px] mx-auto'
+                        : 'flex flex-wrap justify-center gap-6 max-w-[964px] mx-auto'
+                }
+            >
+                {sortedOfficers.map((officer) => (
+                    <TeamMemberCard key={officer.id} officer={officer} size="compact"/>
+                ))}
             </div>
-            <div className="border-t border-[#33343b] p-3 sm:p-4">
-                <h4 className="truncate font-headline-sm uppercase text-white">{officer.name}</h4>
-                <p className="mt-1 truncate font-label-mono-sm text-xs uppercase text-[#cdf200]">{officer.role}</p>
-            </div>
-        </article>
+        </section>
     );
 }
 
 export default function AboutPage() {
     const {playTacticalSound} = useEsportsModal();
-    const [officers, setOfficers] = useState<ClubOfficer[]>(committeeFallback);
+    const [officers, setOfficers] = useState<ClubOfficer[]>(TEAM_SECTION_OFFICERS);
 
     useEffect(() => {
         let active = true;
@@ -210,6 +218,7 @@ export default function AboutPage() {
                                     ? officer.role
                                     : 'Core Executive'
                             ),
+                            socials: officer.socials ?? CLUB_OFFICER_SOCIALS[officer.name.trim().toLocaleLowerCase('en')],
                         }));
                     if (activeOfficers.length > 0) {
                         setOfficers(activeOfficers);
@@ -348,13 +357,13 @@ export default function AboutPage() {
                     const executiveOfficers = officers.filter((officer) => !['senior coordinator', 'junior coordinator'].includes(officer.group.trim().toLowerCase()));
                     const hasCoordinators = seniorCoordinators.length > 0 || juniorCoordinators.length > 0;
                     return (
-                        <div className="space-y-10">
+                        <div className="space-y-20 pt-2">
                             <CoreExecutiveGrid officers={executiveOfficers} showHeading={hasCoordinators}/>
                             {seniorCoordinators.length > 0 && (
-                                <OfficerCarousel title="Senior Coordinator" officers={seniorCoordinators}/>
+                                <CoordinatorSection title="Senior Coordinators" officers={seniorCoordinators}/>
                             )}
                             {juniorCoordinators.length > 0 && (
-                                <OfficerCarousel title="Junior Coordinator" officers={juniorCoordinators}/>
+                                <CoordinatorSection title="Junior Coordinators" officers={juniorCoordinators}/>
                             )}
                         </div>
                     );

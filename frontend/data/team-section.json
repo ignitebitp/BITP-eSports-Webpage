@@ -1,0 +1,171 @@
+{
+  "executiveBoard": [
+    {
+      "name": "Nipun Sinha",
+      "post": "Executive Board",
+      "role": "President",
+      "image": "/resources/people/post-holders/nipun-sinha.webp",
+      "socials": { "linkedin": "", "website": "" }
+    },
+    {
+      "name": "Aayush Arya",
+      "post": "Executive Board",
+      "role": "Vice President",
+      "image": "/resources/people/post-holders/aayush-arya.webp",
+      "socials": { "linkedin": "", "website": "" }
+    },
+    {
+      "name": "Aayush Babu",
+      "post": "Executive Board",
+      "role": "Vice President",
+      "image": "/resources/people/post-holders/aayush-babu.webp",
+      "socials": { "linkedin": "", "website": "" }
+    },
+    {
+      "name": "Aditi Maharor",
+      "post": "Executive Board",
+      "role": "Secretary",
+      "image": "/resources/people/post-holders/aditi-maharor.webp",
+      "socials": { "linkedin": "", "website": "" }
+    },
+    {
+      "name": "Abhijeet Saharan",
+      "post": "Executive Board",
+      "role": "Event Head",
+      "image": "/resources/people/post-holders/abhijeet-saharan.webp",
+      "socials": { "linkedin": "", "website": "" }
+    },
+    {
+      "name": "Nidhi Karn",
+      "post": "Executive Board",
+      "role": "PR Head",
+      "image": "/resources/people/default-avatar.svg",
+      "socials": { "linkedin": "", "website": "" }
+    }
+  ],
+  "seniorCoordinators": [
+    {
+      "name": "Ashutosh Kumar",
+      "post": "Senior Coordinator",
+      "role": "Senior Coordinator",
+      "image": "/resources/people/senior-coordinators/ashutosh-kumar.webp",
+      "socials": { "linkedin": "", "website": "" }
+    },
+    {
+      "name": "Kshitij Tiwari",
+      "post": "Senior Coordinator",
+      "role": "Senior Coordinator",
+      "image": "/resources/people/senior-coordinators/kshitij-tiwari.webp",
+      "socials": { "linkedin": "", "website": "" }
+    }
+  ],
+  "juniorCoordinators": [
+    {
+      "name": "Akshay Kumar Keshav",
+      "post": "Junior Coordinator",
+      "role": "Junior Coordinator",
+      "image": "/resources/people/junior-coordinators/akshay-kumar-keshav.webp",
+      "socials": { "linkedin": "", "website": "" }
+    },
+    {
+      "name": "Amartya Prakash",
+      "post": "Junior Coordinator",
+      "role": "Junior Coordinator",
+      "image": "/resources/people/junior-coordinators/amartya-prakash.webp",
+      "socials": { "linkedin": "", "website": "" }
+    },
+    {
+      "name": "Armaan Sinha",
+      "post": "Junior Coordinator",
+      "role": "Junior Coordinator",
+      "image": "/resources/people/junior-coordinators/armaan-sinha.webp",
+      "socials": { "linkedin": "", "website": "" }
+    },
+    {
+      "name": "Aryan Nirala",
+      "post": "Junior Coordinator",
+      "role": "Junior Coordinator",
+      "image": "/resources/people/junior-coordinators/aryan-nirala.webp",
+      "socials": { "linkedin": "", "website": "" }
+    },
+    {
+      "name": "Asmit Arya",
+      "post": "Junior Coordinator",
+      "role": "Junior Coordinator",
+      "image": "/resources/people/junior-coordinators/asmit-arya.webp",
+      "socials": { "linkedin": "", "website": "" }
+    },
+    {
+      "name": "Daksha Chandra",
+      "post": "Junior Coordinator",
+      "role": "Junior Coordinator",
+      "image": "/resources/people/junior-coordinators/daksha-chandra.webp",
+      "socials": { "linkedin": "", "website": "" }
+    },
+    {
+      "name": "Hridayesh",
+      "post": "Junior Coordinator",
+      "role": "Junior Coordinator",
+      "image": "/resources/people/junior-coordinators/hridayesh.webp",
+      "socials": { "linkedin": "", "website": "" }
+    },
+    {
+      "name": "Kumar Tanishq",
+      "post": "Junior Coordinator",
+      "role": "Junior Coordinator",
+      "image": "/resources/people/junior-coordinators/kumar-tanishq.webp",
+      "socials": { "linkedin": "", "website": "" }
+    },
+    {
+      "name": "Suryansh Garg",
+      "post": "Junior Coordinator",
+      "role": "Junior Coordinator",
+      "image": "/resources/people/junior-coordinators/suryansh-garg.webp",
+      "socials": { "linkedin": "", "website": "" }
+    }
+  ],
+  "archived": [
+    {
+      "name": "Saumya Kumari",
+      "post": "Archived",
+      "role": "Manager",
+      "image": "/resources/people/archived/saumya-kumari.webp",
+      "socials": { "linkedin": "", "website": "" }
+    },
+    {
+      "name": "Kishlaya Sinha",
+      "post": "Archived",
+      "role": "Co-Manager",
+      "image": "/resources/people/archived/kishlaya-sinha.webp",
+      "socials": { "linkedin": "", "website": "" }
+    },
+    {
+      "name": "Kalpana Sangwan",
+      "post": "Archived",
+      "role": "Design Head",
+      "image": "/resources/people/archived/kalpana-sangwan.webp",
+      "socials": { "linkedin": "", "website": "" }
+    },
+    {
+      "name": "Sneha Sharan",
+      "post": "Archived",
+      "role": "Public Relations Head",
+      "image": "/resources/people/archived/sneha-sharan.webp",
+      "socials": { "linkedin": "", "website": "" }
+    },
+    {
+      "name": "Nidhi Sinha",
+      "post": "Archived",
+      "role": "Human Resource Head",
+      "image": "/resources/people/archived/nidhi-sinha.webp",
+      "socials": { "linkedin": "", "website": "" }
+    },
+    {
+      "name": "Pratik Raj",
+      "post": "Archived",
+      "role": "Event Head",
+      "image": "/resources/people/archived/pratik-raj.webp",
+      "socials": { "linkedin": "", "website": "" }
+    }
+  ]
+}

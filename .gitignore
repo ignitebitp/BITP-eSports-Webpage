@@ -48,3 +48,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# AI agent files
+/skills/
+/.agents/
+/.gemini/
+/.claude/
+/ignite-architecture-reference.md
