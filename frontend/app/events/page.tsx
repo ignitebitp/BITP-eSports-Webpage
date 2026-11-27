@@ -10,28 +10,52 @@ import {
   Search, CheckCircle2, Radio, Filter, MapPin, Clock, Archive
 } from 'lucide-react';
 
+function FeedSkeleton({ label, count = 3 }: { label: string; count?: number }) {
+  return (
+    <div className="feed-skeleton" role="status" aria-label={`Loading ${label}`} aria-busy="true">
+      {Array.from({ length: count }, (_, index) => <div key={index} className="feed-skeleton-card" aria-hidden="true" />)}
+    </div>
+  );
+}
+
 export default function EventsPage() {
   const { openModal, playTacticalSound } = useEsportsModal();
   const [searchQuery, setSearchQuery] = useState('');
   const [viewTab, setViewTab] = useState<'upcoming' | 'archive'>('upcoming');
   const [events, setEvents] = useState<TournamentEvent[]>([]);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [attempt, setAttempt] = useState(0);
   const [expandedReportId, setExpandedReportId] = useState<string | null>(null);
 
   useEffect(() => {
+    const controller = new AbortController();
     let active = true;
-    void fetch('/api/events', { cache: 'no-store' })
+    void fetch('/api/events', { cache: 'no-store', signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error('Unable to load events.');
         const data = await response.json();
-        if (active && Array.isArray(data.events)) setEvents(data.events);
+        if (!data || !Array.isArray(data.events)) throw new Error('Invalid events response.');
+        if (active) {
+          setEvents(data.events);
+          setStatus('ready');
+        }
       })
       .catch((error: unknown) => {
-        console.error('Unable to refresh events:', error instanceof Error ? error.name : 'Unknown error');
+        if (active) {
+          console.error('Unable to refresh events:', error instanceof Error ? error.name : 'Unknown error');
+          setStatus('error');
+        }
       });
     return () => {
       active = false;
+      controller.abort();
     };
-  }, []);
+  }, [attempt]);
+
+  const retry = () => {
+    setStatus('loading');
+    setAttempt((value) => value + 1);
+  };
 
   // Automatically sort events chronologically by date
   const sortedEvents = [...events].sort((a, b) => {
@@ -94,6 +118,8 @@ export default function EventsPage() {
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#33343b] pt-4">
           <div className="flex items-center gap-3">
             <button
+              type="button"
+              aria-pressed={viewTab === 'upcoming'}
               onClick={() => {
                 setViewTab('upcoming');
                 playTacticalSound('click');
@@ -104,10 +130,12 @@ export default function EventsPage() {
                 }`}
             >
               <Clock className="w-3.5 h-3.5" />
-              <span>UPCOMING EVENTS ({activeEvents.length})</span>
+              <span>UPCOMING EVENTS{status === 'ready' ? ` (${activeEvents.length})` : ''}</span>
             </button>
 
             <button
+              type="button"
+              aria-pressed={viewTab === 'archive'}
               onClick={() => {
                 setViewTab('archive');
                 playTacticalSound('click');
@@ -118,15 +146,16 @@ export default function EventsPage() {
                 }`}
             >
               <Archive className="w-3.5 h-3.5" />
-              <span>EVENT ARCHIVE ({archivedEvents.length})</span>
+              <span>EVENT ARCHIVE{status === 'ready' ? ` (${archivedEvents.length})` : ''}</span>
             </button>
           </div>
 
-          {viewTab === 'archive' && archivedEvents.length > 0 && (
+          {status === 'ready' && viewTab === 'archive' && archivedEvents.length > 0 && (
             <div className="relative w-full sm:w-64">
               <Search className="w-4 h-4 text-[#8f96a3] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
+                aria-label="Search event archive"
                 placeholder="Search event archive..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -138,7 +167,12 @@ export default function EventsPage() {
       </section>
 
       {/* Main Content View Switcher */}
-      {viewTab === 'archive' ? (
+      {status === 'loading' ? <FeedSkeleton label="events" /> : status === 'error' ? (
+        <div className="feed-state" role="alert">
+          <p>Unable to load events. Please try again.</p>
+          <button type="button" className="feed-state-action" onClick={retry}>Retry events</button>
+        </div>
+      ) : viewTab === 'archive' ? (
         /* Event Archive Section */
         <section className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#33343b] pb-3">
@@ -153,12 +187,18 @@ export default function EventsPage() {
             </span>
           </div>
 
-          {archivedEvents.length > 0 ? (
+          {archivedEvents.length > 0 && filteredArchive.length === 0 ? (
+            <div className="feed-state" role="status">
+              <p>No archived events match your search.</p>
+              <button type="button" className="feed-state-action" onClick={() => setSearchQuery('')}>Clear search</button>
+            </div>
+          ) : archivedEvents.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredArchive.map((item) => (
+              {filteredArchive.map((item, index) => (
                 <div
                   key={item.id}
-                  className="border border-[#262a36] bg-[#12141a] p-6 flex flex-col justify-between space-y-4 opacity-90 hover:opacity-100 transition-all border-l-4 border-l-[#8f96a3]"
+                  className="stagger-item border border-[#262a36] bg-[#12141a] p-6 flex flex-col justify-between space-y-4 opacity-90 hover:opacity-100 transition-all border-l-4 border-l-[#8f96a3]"
+                  style={{ '--stagger-index': index } as React.CSSProperties}
                 >
                   {item.posterUrl && (
                     <div className="relative aspect-[1440/1350] w-full overflow-hidden border border-[#262a36] filter grayscale hover:grayscale-0 transition-all duration-300">
@@ -282,13 +322,14 @@ export default function EventsPage() {
               ))}
             </div>
           ) : (
-            <div className="border border-[#33343b] bg-[#191b22] p-8 text-center space-y-2">
+            <div className="feed-state border border-[#33343b] bg-[#191b22] p-8 text-center space-y-2">
               <div className="font-headline-sm uppercase text-[#e2e2ea]">
                 NO ARCHIVED EVENTS FOUND
               </div>
               <p className="font-body-sm text-[#8f96a3] max-w-lg mx-auto">
                 Completed campus tournaments will automatically appear in this archive once their end time in IST passes.
               </p>
+              <button type="button" className="feed-state-action" onClick={() => setViewTab('upcoming')}>View upcoming events</button>
             </div>
           )}
         </section>
@@ -305,7 +346,7 @@ export default function EventsPage() {
             </div>
 
             {nearestEvent ? (
-              <div className="border border-[#33343b] bg-[#191b22] relative overflow-hidden">
+              <div className="stagger-item border border-[#33343b] bg-[#191b22] relative overflow-hidden" style={{ '--stagger-index': 0 } as React.CSSProperties}>
                 <div className="absolute top-0 right-0 bg-[#cdf200] text-[#0a0b0e] font-label-mono-sm uppercase font-bold px-3 py-1 tracking-wider text-xs z-20">
                   NEXT UP // HIGHLIGHT
                 </div>
@@ -394,7 +435,7 @@ export default function EventsPage() {
               </div>
             ) : (
               /* Empty Spotlight State */
-              <div className="border border-[#33343b] bg-[#191b22] p-10 text-center space-y-4">
+              <div className="feed-state border border-[#33343b] bg-[#191b22] p-10 text-center space-y-4">
                 <div className="inline-flex items-center justify-center w-14 h-14 bg-[#0c0e14] border border-[#33343b] text-[#cdf200]">
                   <Trophy className="w-7 h-7" />
                 </div>
@@ -410,7 +451,7 @@ export default function EventsPage() {
                   {archivedEvents.length > 0 && (
                     <button
                       onClick={() => setViewTab('archive')}
-                      className="bg-[#cdf200] text-[#0a0b0e] hover:bg-white px-6 py-2.5 font-label-caps uppercase text-xs tracking-wider font-bold transition-colors flex items-center gap-2"
+                      className="feed-state-action bg-[#cdf200] text-[#0a0b0e] hover:bg-white px-6 py-2.5 font-label-caps uppercase text-xs tracking-wider font-bold transition-colors flex items-center gap-2"
                     >
                       <Archive className="w-4 h-4" />
                       <span>VIEW EVENT ARCHIVE ({archivedEvents.length})</span>
@@ -418,7 +459,7 @@ export default function EventsPage() {
                   )}
                   <button
                     onClick={() => openModal('proposal')}
-                    className="bg-[#1d1f26] border border-[#33343b] hover:border-[#cdf200] text-white px-6 py-2.5 font-label-caps uppercase text-xs tracking-wider transition-colors"
+                    className="feed-state-action bg-[#1d1f26] border border-[#33343b] hover:border-[#cdf200] text-white px-6 py-2.5 font-label-caps uppercase text-xs tracking-wider transition-colors"
                   >
                     PROPOSE AN EVENT IDEA
                   </button>
@@ -442,6 +483,7 @@ export default function EventsPage() {
                   <Search className="w-4 h-4 text-[#8f96a3] absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
+                    aria-label="Filter following events"
                     placeholder="Filter following events..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -451,12 +493,18 @@ export default function EventsPage() {
               )}
             </div>
 
-            {upcomingEvents.length > 0 ? (
+            {upcomingEvents.length > 0 && filteredUpcoming.length === 0 ? (
+              <div className="feed-state" role="status">
+                <p>No following events match your search.</p>
+                <button type="button" className="feed-state-action" onClick={() => setSearchQuery('')}>Clear search</button>
+              </div>
+            ) : upcomingEvents.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredUpcoming.map((item) => (
+                {filteredUpcoming.map((item, index) => (
                   <div
                     key={item.id}
-                    className="border border-[#33343b] bg-[#191b22] hover:border-[#cdf200] transition-colors p-6 flex flex-col justify-between space-y-4"
+                    className="stagger-item border border-[#33343b] bg-[#191b22] hover:border-[#cdf200] transition-colors p-6 flex flex-col justify-between space-y-4"
+                    style={{ '--stagger-index': index } as React.CSSProperties}
                   >
                     {item.posterUrl && (
                       <div className="relative aspect-[1440/1350] w-full overflow-hidden border border-[#33343b]">
@@ -512,7 +560,7 @@ export default function EventsPage() {
               </div>
             ) : (
               /* Empty Following Events State */
-              <div className="border border-[#33343b] bg-[#191b22] p-8 text-center space-y-2">
+              <div className="feed-state border border-[#33343b] bg-[#191b22] p-8 text-center space-y-2">
                 <div className="font-headline-sm uppercase text-[#e2e2ea]">
                   NO OTHER UPCOMING EVENTS
                 </div>

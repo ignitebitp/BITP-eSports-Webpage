@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useRef, useEffect, useCallback, ReactNode } from 'react';
 
 export type ModalType = 
   | null 
@@ -36,6 +36,11 @@ export function ModalProvider({ children }: { children: ReactNode }) {
   const [modalData, setModalData] = useState<ModalData | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [toastType, setToastType] = useState<'success' | 'info' | 'error'>('success');
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+  }, []);
 
   const playTacticalSound = (_type?: 'click' | 'success' | 'beep') => {};
 
@@ -45,19 +50,23 @@ export function ModalProvider({ children }: { children: ReactNode }) {
     setActiveModal(type);
   };
 
-  const closeModal = () => {
+  const closeModal = useCallback(() => {
     playTacticalSound('click');
     setActiveModal(null);
     setModalData(null);
-  };
+  }, []);
 
   const showToast = (msg: string, type: 'success' | 'info' | 'error' = 'success') => {
     playTacticalSound(type === 'success' ? 'success' : 'beep');
-    setToastMessage(msg);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    setToastMessage(msg || null);
     setToastType(type);
-    setTimeout(() => {
-      setToastMessage(null);
-    }, 4500);
+    if (msg) {
+      toastTimer.current = setTimeout(() => {
+        setToastMessage(null);
+        toastTimer.current = null;
+      }, 4500);
+    }
   };
 
   return (

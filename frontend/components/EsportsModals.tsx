@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useEsportsModal } from '@/context/ModalContext';
 import type { ClubTeamMember } from '@/data/esportsData';
 import { 
@@ -22,6 +22,41 @@ export default function EsportsModals() {
     tournament: string;
   };
   const [rosterMembers, setRosterMembers] = useState<ClubTeamMember[]>([]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!activeModal) return;
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const focusable = () => Array.from(dialog.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )).filter((element) => element.getClientRects().length > 0);
+    (focusable()[0] || dialog).focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeModal();
+      } else if (event.key === 'Tab') {
+        const elements = focusable();
+        if (!elements.length) {
+          event.preventDefault();
+          dialog.focus();
+        } else if (event.shiftKey && (document.activeElement === elements[0] || !dialog.contains(document.activeElement))) {
+          event.preventDefault();
+          elements[elements.length - 1].focus();
+        } else if (!event.shiftKey && document.activeElement === elements[elements.length - 1]) {
+          event.preventDefault();
+          elements[0].focus();
+        }
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      previousFocus?.focus();
+    };
+  }, [activeModal, closeModal]);
 
   // Registration Form State
   const [regData, setRegData] = useState({
@@ -125,16 +160,21 @@ END:VCALENDAR`;
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0a0b0e]/90 flex items-center justify-center p-4 overflow-y-auto backdrop-blur-none">
+    <div className="modal-backdrop fixed inset-0 z-50 bg-[#0a0b0e]/90 flex items-center justify-center p-4 overflow-y-auto backdrop-blur-none" onClick={closeModal}>
       <div 
-        className="relative w-full max-w-3xl bg-[#12141a] border border-[#262a36] shadow-2xl my-8 overflow-hidden text-[#e2e2ea]"
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="esports-modal-title"
+        tabIndex={-1}
+        className="modal-panel relative w-full max-w-3xl bg-[#12141a] border border-[#262a36] my-8 overflow-hidden text-[#e2e2ea]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Bar */}
         <div className="bg-[#1a1d26] border-b border-[#262a36] px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 bg-[#cdf200]"></span>
-            <span className="font-label-mono-sm text-[#cdf200] uppercase tracking-wider font-bold">
+            <span id="esports-modal-title" className="font-label-mono-sm text-[#cdf200] uppercase tracking-wider font-bold">
               {activeModal === 'register' && 'COMPETITION ENTRY // PRE-REGISTRATION'}
               {activeModal === 'bracket' && 'TOURNAMENT MATRIX // LIVE BRACKET'}
               {activeModal === 'rules' && 'REGULATION MANUAL // TOURNAMENT PROTOCOL'}
@@ -143,11 +183,14 @@ END:VCALENDAR`;
               {activeModal === 'proposal' && 'CAMPUS INITIATIVE // EVENT PROPOSAL'}
               {activeModal === 'roster-proposal' && 'NEW ROSTER PETITION // DIVISION CREATION'}
               {activeModal === 'login' && 'CAMPUS AUTHENTICATION // PORTAL ACCESS'}
+              {activeModal === 'ticket' && 'COMPETITION ENTRY // ENTRY PASS'}
             </span>
           </div>
           <button
+            type="button"
             onClick={closeModal}
-            className="text-[#8f96a3] hover:text-white border border-[#33343b] hover:border-[#cdf200] p-1 transition-colors"
+            aria-label="Close dialog"
+            className="text-[#8f96a3] hover:text-white border border-[#33343b] hover:border-[#cdf200] p-2 min-w-11 min-h-11 flex items-center justify-center transition-colors"
           >
             <X className="w-4 h-4" />
           </button>

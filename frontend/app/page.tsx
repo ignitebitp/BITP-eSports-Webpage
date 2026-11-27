@@ -16,39 +16,79 @@ import {
   ExternalLink, Trophy, Users, Shield, Tv, Clock, Radio, AlertCircle, Gamepad2, Flame, Crosshair, Crown
 } from 'lucide-react';
 
-export default function Home() {
-  const { openModal } = useEsportsModal();
-  const [games, setGames] = useState<ClubGame[]>(DEFAULT_CLUB_GAMES);
-  const [matches, setMatches] = useState<ScheduledMatch[]>([]);
-  const [sessions, setSessions] = useState<WeeklyScheduleItem[]>([]);
-  const [results, setResults] = useState<RecentResult[]>([]);
-  const [events, setEvents] = useState<TournamentEvent[]>([]);
+type FeedStatus = 'loading' | 'ready' | 'error';
+
+function useFeed<T>(url: string, key: string) {
+  const [data, setData] = useState<T[]>([]);
+  const [status, setStatus] = useState<FeedStatus>('loading');
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    const controller = new AbortController();
     let active = true;
-    const load = async <T,>(url: string, key: string, setData: (value: T[]) => void) => {
-      const response = await fetch(url, { cache: 'no-store' });
-      if (!response.ok) throw new Error(`Unable to load ${key}.`);
-      const data = await response.json();
-      if (active && Array.isArray(data[key]) && (key !== 'games' || data[key].length > 0)) {
-        setData(data[key] as T[]);
+
+    const load = async () => {
+      try {
+        const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
+        if (!response.ok) throw new Error(`Unable to load ${key}.`);
+        const payload = await response.json();
+        if (!payload || !Array.isArray(payload[key])) throw new Error(`Invalid ${key} response.`);
+        if (active) {
+          setData(payload[key] as T[]);
+          setStatus('ready');
+        }
+      } catch (error) {
+        if (active) {
+          console.error(`Unable to refresh ${key}:`, error instanceof Error ? error.name : 'Unknown error');
+          setStatus('error');
+        }
       }
     };
 
-    void Promise.all([
-      load<ClubGame>('/api/games', 'games', setGames),
-      load<ScheduledMatch>('/api/matches', 'matches', setMatches),
-      load<WeeklyScheduleItem>('/api/sessions', 'sessions', setSessions),
-      load<RecentResult>('/api/results', 'results', setResults),
-      load<TournamentEvent>('/api/events', 'events', setEvents),
-    ]).catch((error: unknown) => {
-      console.error('Unable to refresh club content:', error instanceof Error ? error.name : 'Unknown error');
-    });
-
+    void load();
     return () => {
       active = false;
+      controller.abort();
     };
-  }, []);
+  }, [url, key, attempt]);
+
+  const retry = () => {
+    setStatus('loading');
+    setAttempt((value) => value + 1);
+  };
+
+  return { data, status, retry };
+}
+
+function FeedSkeleton({ label, count = 3 }: { label: string; count?: number }) {
+  return (
+    <div className="feed-skeleton" role="status" aria-label={`Loading ${label}`} aria-busy="true">
+      {Array.from({ length: count }, (_, index) => <div key={index} className="feed-skeleton-card" aria-hidden="true" />)}
+    </div>
+  );
+}
+
+function FeedError({ label, retry }: { label: string; retry: () => void }) {
+  return (
+    <div className="feed-state" role="alert">
+      <p>Unable to load {label}. Please try again.</p>
+      <button type="button" className="feed-state-action" onClick={retry}>Retry {label}</button>
+    </div>
+  );
+}
+
+export default function Home() {
+  const { openModal } = useEsportsModal();
+  const gamesFeed = useFeed<ClubGame>('/api/games', 'games');
+  const matchesFeed = useFeed<ScheduledMatch>('/api/matches', 'matches');
+  const sessionsFeed = useFeed<WeeklyScheduleItem>('/api/sessions', 'sessions');
+  const resultsFeed = useFeed<RecentResult>('/api/results', 'results');
+  const eventsFeed = useFeed<TournamentEvent>('/api/events', 'events');
+  const games = gamesFeed.data.length > 0 ? gamesFeed.data : DEFAULT_CLUB_GAMES;
+  const matches = matchesFeed.data;
+  const sessions = sessionsFeed.data;
+  const results = resultsFeed.data;
+  const events = eventsFeed.data;
 
   const nearestEvent = [...events]
     .filter((e) => !isEventEndedIST(e))
@@ -152,8 +192,8 @@ export default function Home() {
           <span className="font-label-mono-sm text-[#94a3b8] text-xs">SYNCING LIVE FROM ADMIN FEED</span>
         </div>
 
-        {nearestEvent ? (
-          <div className={`border border-[#262a36] bg-[#12141a] p-6 sm:p-8 md:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center ${nearestEvent.posterUrl ? 'lg:grid-cols-12' : ''}`}>
+        {eventsFeed.status === 'loading' ? <FeedSkeleton label="featured event" count={1} /> : eventsFeed.status === 'error' ? <FeedError label="events" retry={eventsFeed.retry} /> : nearestEvent ? (
+          <div className={`stagger-item border border-[#262a36] bg-[#12141a] p-6 sm:p-8 md:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center ${nearestEvent.posterUrl ? 'lg:grid-cols-12' : ''}`} style={{ '--stagger-index': 0 } as React.CSSProperties}>
             <div className="lg:col-span-8 space-y-4">
               <div className="flex items-center gap-2">
                 <span className="bg-[#88c425] text-[#0a0b0e] font-label-mono-sm px-2 py-0.5 font-bold uppercase text-xs">
@@ -209,7 +249,7 @@ export default function Home() {
             )}
           </div>
         ) : (
-          <div className="border border-[#262a36] bg-[#12141a] p-8 text-center space-y-3">
+          <div className="feed-state border border-[#262a36] bg-[#12141a] p-8 text-center space-y-3">
             <div className="inline-flex items-center justify-center w-12 h-12 bg-[#0c0e14] border border-[#262a36] text-[#88c425] mb-1">
               <Calendar className="w-6 h-6" />
             </div>
@@ -224,7 +264,7 @@ export default function Home() {
                 href={CONTACT_INFO.discordUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-[#191b22] border border-[#262a36] hover:border-[#88c425] text-white px-5 py-2 font-label-caps uppercase text-xs tracking-wider transition-colors"
+                className="feed-state-action inline-flex items-center gap-2 bg-[#191b22] border border-[#262a36] hover:border-[#88c425] text-white px-5 py-2 font-label-caps uppercase text-xs tracking-wider transition-colors"
               >
                 <MessageSquare className="w-3.5 h-3.5 text-[#88c425]" />
                 <span>CHECK DISCORD ANNOUNCEMENTS</span>
@@ -241,14 +281,24 @@ export default function Home() {
             <span className="w-2.5 h-2.5 bg-[#88c425]"></span>
             <h2 className="font-headline-lg uppercase text-white">Active Titles & Club Games</h2>
           </div>
-          <span className="font-label-mono-sm text-[#94a3b8] text-xs">4 FEATURED GAME DIVISIONS</span>
+          {gamesFeed.status !== 'loading' && <span className="font-label-mono-sm text-[#94a3b8] text-xs">{games.length} FEATURED GAME DIVISIONS</span>}
         </div>
 
+        {gamesFeed.status === 'loading' ? <FeedSkeleton label="club games" count={4} /> : <>
+        {gamesFeed.status === 'error' ? (
+          <div className="feed-state" role="alert">
+            <p>Unable to load club games. Showing our default games instead.</p>
+            <button type="button" className="feed-state-action" onClick={gamesFeed.retry}>Retry club games</button>
+          </div>
+        ) : gamesFeed.data.length === 0 ? (
+          <div className="feed-state"><p>No games have been published yet. Showing our default games instead.</p></div>
+        ) : null}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {games.map((game) => (
+          {games.map((game, index) => (
             <div
               key={game.id}
-              className="border border-[#262a36] bg-[#12141a] relative overflow-hidden group hover:border-[#3b4252] transition-colors duration-200 flex flex-col justify-between"
+              className="stagger-item border border-[#262a36] bg-[#12141a] relative overflow-hidden group hover:border-[#3b4252] transition-colors duration-200 flex flex-col justify-between"
+              style={{ '--stagger-index': index } as React.CSSProperties}
             >
               {/* Top Banner Image with Gradient Overlay */}
               <div className="relative aspect-[4/3] bg-[#0c0e14] overflow-hidden">
@@ -304,6 +354,7 @@ export default function Home() {
 
           ))}
         </div>
+        </>}
       </section>
 
       {/* 4. UPCOMING MATCHES & WEEKLY ACTIVITIES (Empty State for Admin Sync) */}
@@ -326,12 +377,13 @@ export default function Home() {
               <span className="font-label-mono-sm text-[#94a3b8] text-xs">BROADCAST SCHEDULE</span>
             </div>
 
-            {matches.length > 0 ? (
+            {matchesFeed.status === 'loading' ? <FeedSkeleton label="matches" count={2} /> : matchesFeed.status === 'error' ? <FeedError label="matches" retry={matchesFeed.retry} /> : matches.length > 0 ? (
               <div className="space-y-3">
-                {matches.map((match) => (
+                {matches.map((match, index) => (
                   <div
                     key={match.id}
-                    className="border border-[#262a36] bg-[#0c0e14] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-[#88c425] transition-colors"
+                    className="stagger-item border border-[#262a36] bg-[#0c0e14] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-[#88c425] transition-colors"
+                    style={{ '--stagger-index': index } as React.CSSProperties}
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
@@ -350,7 +402,7 @@ export default function Home() {
                 ))}
               </div>
             ) : (
-              <div className="border border-[#262a36] bg-[#0c0e14] p-8 text-center space-y-2">
+              <div className="feed-state border border-[#262a36] bg-[#0c0e14] p-8 text-center space-y-2">
                 <div className="font-headline-sm uppercase text-[#e2e8f0]">
                   NO UPCOMING MATCHES SCHEDULED
                 </div>
@@ -370,12 +422,13 @@ export default function Home() {
               <span className="font-label-mono-sm text-[#88c425] text-xs">DROP-INS WELCOME</span>
             </div>
 
-            {sessions.length > 0 ? (
+            {sessionsFeed.status === 'loading' ? <FeedSkeleton label="sessions" count={2} /> : sessionsFeed.status === 'error' ? <FeedError label="sessions" retry={sessionsFeed.retry} /> : sessions.length > 0 ? (
               <div className="space-y-3">
-                {sessions.map((item) => (
+                {sessions.map((item, index) => (
                   <div
                     key={item.id}
-                    className="border border-[#262a36] bg-[#0c0e14] p-4 space-y-1"
+                    className="stagger-item border border-[#262a36] bg-[#0c0e14] p-4 space-y-1"
+                    style={{ '--stagger-index': index } as React.CSSProperties}
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-label-caps uppercase text-[#88c425] font-bold text-sm">
@@ -390,13 +443,14 @@ export default function Home() {
                 ))}
               </div>
             ) : (
-              <div className="border border-[#262a36] bg-[#0c0e14] p-8 text-center space-y-2">
+              <div className="feed-state border border-[#262a36] bg-[#0c0e14] p-8 text-center space-y-2">
                 <div className="font-headline-sm uppercase text-[#e2e8f0]">
                   NO ACTIVE SESSIONS SCHEDULED
                 </div>
                 <p className="font-body-sm text-[#94a3b8]">
                   Weekly scrim blocks and casual room meetups will be posted by team leads. Join the Discord server for flash scrim announcements.
                 </p>
+                <a className="feed-state-action" href={CONTACT_INFO.discordUrl} target="_blank" rel="noopener noreferrer">Join Discord</a>
               </div>
             )}
           </div>
@@ -413,12 +467,13 @@ export default function Home() {
           <span className="font-label-mono-sm text-[#94a3b8] text-xs">OFFICIAL COMPETITION LEDGER</span>
         </div>
 
-        {results.length > 0 ? (
+        {resultsFeed.status === 'loading' ? <FeedSkeleton label="results" /> : resultsFeed.status === 'error' ? <FeedError label="results" retry={resultsFeed.retry} /> : results.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {results.slice(0, 3).map((res) => (
+            {results.slice(0, 3).map((res, index) => (
               <div
                 key={res.id}
-                className="border border-[#262a36] bg-[#12141a] p-6 space-y-3 hover:border-[#88c425] transition-colors"
+                className="stagger-item border border-[#262a36] bg-[#12141a] p-6 space-y-3 hover:border-[#88c425] transition-colors"
+                style={{ '--stagger-index': index } as React.CSSProperties}
               >
                 <div className="flex items-center justify-between border-b border-[#262a36] pb-2">
                   <span className="font-label-mono-sm text-[#94a3b8] uppercase text-xs">
@@ -445,7 +500,7 @@ export default function Home() {
             ))}
           </div>
         ) : (
-          <div className="border border-[#262a36] bg-[#12141a] p-8 text-center space-y-2">
+          <div className="feed-state border border-[#262a36] bg-[#12141a] p-8 text-center space-y-2">
             <div className="font-headline-sm uppercase text-[#e2e8f0]">
               NO RECENT MATCH RECORDS LOGGED
             </div>

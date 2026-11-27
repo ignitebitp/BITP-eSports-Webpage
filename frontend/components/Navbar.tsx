@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
@@ -24,6 +24,9 @@ export default function Navbar() {
   const [adminUser, setAdminUser] = useState<AdminSessionUser | null>(null);
   const [profileOpen, setProfileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
+  const profileButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileButtonRef = useRef<HTMLButtonElement>(null);
   const { showToast } = useEsportsModal();
 
   useEffect(() => {
@@ -55,6 +58,31 @@ export default function Navbar() {
       window.removeEventListener('focus', refreshAdminSession);
     };
   }, []);
+
+  useEffect(() => {
+    if (!profileOpen && !mobileMenuOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      if (profileOpen) {
+        setProfileOpen(false);
+        profileButtonRef.current?.focus();
+      }
+      if (mobileMenuOpen) {
+        setMobileMenuOpen(false);
+        mobileButtonRef.current?.focus();
+      }
+    };
+    const handlePointerDown = (event: PointerEvent) => {
+      if (profileOpen && !profileRef.current?.contains(event.target as Node)) setProfileOpen(false);
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('pointerdown', handlePointerDown);
+    };
+  }, [profileOpen, mobileMenuOpen]);
 
   async function logout() {
     setLoggingOut(true);
@@ -112,6 +140,7 @@ export default function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
+                aria-current={isActive ? 'page' : undefined}
                 className={`navbar-link px-1 py-2 transition-colors duration-150 ${
                   isActive
                     ? 'border-b-2 border-[#cdf200] text-[#cdf200] font-bold'
@@ -136,11 +165,13 @@ export default function Navbar() {
           </a>
 
           {adminUser && (
-            <div className="relative hidden md:block">
+            <div ref={profileRef} className="relative hidden md:block">
               <button
+                ref={profileButtonRef}
                 type="button"
                 onClick={() => setProfileOpen((open) => !open)}
                 aria-expanded={profileOpen}
+                aria-controls="profile-menu"
                 aria-label={`Profile menu for ${adminUser.name}`}
                 className="flex items-center gap-2 border border-[#33343b] bg-[#1d1f26] px-3.5 py-2 text-[#e2e2ea] transition-colors hover:border-[#cdf200] hover:text-white"
               >
@@ -149,8 +180,7 @@ export default function Navbar() {
                   {adminUser.username ? `@${adminUser.username}` : adminUser.name}
                 </span>
               </button>
-              {profileOpen && (
-                <div className="absolute right-0 top-full z-50 mt-2 w-56 border border-[#33343b] bg-[#111319] p-2 shadow-xl">
+                <div id="profile-menu" inert={!profileOpen} className={`nav-popover absolute right-0 top-full z-50 mt-2 w-56 border border-[#33343b] bg-[#111319] p-2 ${profileOpen ? 'is-open' : ''}`}>
                   <div className="border-b border-[#33343b] px-3 py-2">
                     <p className="truncate text-sm font-bold text-[#e2e2ea]">{adminUser.username ? `@${adminUser.username}` : adminUser.name}</p>
                     <p className="truncate text-xs text-[#8f96a3]">{adminUser.email}</p>
@@ -173,24 +203,29 @@ export default function Navbar() {
                     {loggingOut ? 'Signing out…' : 'Sign out'}
                   </button>
                 </div>
-              )}
             </div>
           )}
 
           {/* Mobile Menu Button */}
           <button
+            ref={mobileButtonRef}
+            type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 text-[#8f96a3] hover:text-[#e2e2ea] border border-[#33343b] bg-[#1d1f26]"
-            aria-label="Toggle Navigation Menu"
+            className="md:hidden p-2 text-[#8f96a3] hover:text-[#e2e2ea] border border-[#33343b] bg-[#1d1f26] min-h-11 min-w-11"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navigation"
           >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            <span className={`nav-menu-icon ${mobileMenuOpen ? 'is-open' : ''}`} aria-hidden="true">
+              <Menu className="nav-icon-menu w-5 h-5" />
+              <X className="nav-icon-close w-5 h-5" />
+            </span>
           </button>
         </div>
       </div>
 
       {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="md:hidden border-t border-[#33343b] bg-[#0c0e14] px-4 py-6 space-y-4 animate-in slide-in-from-top duration-200">
+        <div id="mobile-navigation" inert={!mobileMenuOpen} className={`mobile-navigation md:hidden border-t border-[#33343b] bg-[#0c0e14] px-4 py-6 space-y-4 ${mobileMenuOpen ? 'is-open' : ''}`}>
           <div className="font-label-mono-sm text-[#8f96a3] uppercase tracking-wider pb-2 border-b border-[#262a36] flex justify-between">
             <span>TERMINAL NAVIGATION</span>
             <span className="text-[#cdf200]">CAMPUS DIVISION</span>
@@ -206,6 +241,7 @@ export default function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
+                  aria-current={isActive ? 'page' : undefined}
                   onClick={() => setMobileMenuOpen(false)}
                   className={`px-3 py-2.5 font-headline-sm uppercase tracking-wide border flex items-center justify-between ${
                     isActive
@@ -255,7 +291,6 @@ export default function Navbar() {
             )}
           </div>
         </div>
-      )}
     </header>
   );
 }

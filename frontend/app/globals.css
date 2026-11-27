@@ -81,6 +81,32 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  a {
+    text-underline-offset: 0.18em;
+  }
+
+  sup {
+    line-height: 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid #b6d84a;
+    outline-offset: 3px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+    transition: scale 150ms ease-in-out;
+  }
+
+  button:not(:disabled):active {
+    scale: 0.97;
+  }
+
   ::selection {
     background: #88c425;
     color: #0a0b0e;
@@ -105,8 +131,8 @@
 /* Typography Utility Classes */
 .font-display-hero {
   font-family: 'Barlow Condensed', sans-serif;
-  font-size: 72px;
-  line-height: 72px;
+  font-size: clamp(2.5rem, 5vw + 1rem, 4.5rem);
+  line-height: 1;
   font-weight: 800;
   letter-spacing: -0.02em;
   text-transform: uppercase;
@@ -114,8 +140,8 @@
 
 .font-display-hero-mobile {
   font-family: 'Barlow Condensed', sans-serif;
-  font-size: 40px;
-  line-height: 40px;
+  font-size: clamp(2.5rem, 5vw + 1rem, 4.5rem);
+  line-height: 1;
   font-weight: 800;
   letter-spacing: -0.02em;
   text-transform: uppercase;
@@ -123,8 +149,8 @@
 
 .font-headline-xl {
   font-family: 'Barlow Condensed', sans-serif;
-  font-size: 48px;
-  line-height: 50px;
+  font-size: clamp(2rem, 3vw + 1rem, 3rem);
+  line-height: 1.05;
   font-weight: 700;
   letter-spacing: -0.01em;
   text-transform: uppercase;
@@ -132,8 +158,8 @@
 
 .font-headline-lg {
   font-family: 'Barlow Condensed', sans-serif;
-  font-size: 32px;
-  line-height: 36px;
+  font-size: clamp(1.65rem, 1.5vw + 1.2rem, 2rem);
+  line-height: 1.12;
   font-weight: 700;
   letter-spacing: 0em;
   text-transform: uppercase;
@@ -218,4 +244,169 @@
   background-image: linear-gradient(to right, rgba(38, 42, 54, 0.15) 1px, transparent 1px),
                     linear-gradient(to bottom, rgba(38, 42, 54, 0.15) 1px, transparent 1px);
   background-size: 40px 40px;
+}
+
+/* Small, interruptible movements for navigation and feedback. */
+.nav-popover {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px) scale(0.95);
+  transform-origin: top right;
+  box-shadow: 0 4px 12px #0005, 0 16px 32px #0006;
+  transition: opacity 160ms ease-in, transform 160ms ease-in, visibility 0s linear 160ms;
+}
+
+.nav-popover.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  transition: opacity 200ms ease-out, transform 200ms ease-out, visibility 0s;
+}
+
+.mobile-navigation {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-top-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  overflow: hidden;
+  transform: scaleY(0.95);
+  transform-origin: top right;
+  transition: max-height 160ms ease-in, padding 160ms ease-in, opacity 160ms ease-in, transform 160ms ease-in, visibility 0s linear 160ms;
+}
+
+.mobile-navigation.is-open {
+  max-height: min(80vh, 40rem);
+  overflow-y: auto;
+  padding-top: 1.5rem;
+  padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  border-top-width: 1px;
+  opacity: 1;
+  visibility: visible;
+  transform: scaleY(1);
+  transition: max-height 200ms ease-out, padding 200ms ease-out, opacity 200ms ease-out, transform 200ms ease-out, visibility 0s;
+}
+
+.nav-menu-icon {
+  display: grid;
+  place-items: center;
+}
+
+.nav-menu-icon > svg {
+  grid-area: 1 / 1;
+  transition: opacity 160ms ease-in-out, transform 160ms ease-in-out, filter 160ms ease-in-out;
+}
+
+.nav-menu-icon .nav-icon-close,
+.nav-menu-icon.is-open .nav-icon-menu {
+  opacity: 0;
+  transform: scale(0.85);
+  filter: blur(2px);
+}
+
+.nav-menu-icon.is-open .nav-icon-close {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0);
+}
+
+.modal-backdrop {
+  animation: fade-in 200ms ease-out both;
+}
+
+.modal-panel {
+  box-shadow: 0 4px 12px #0005, 0 20px 50px #0008;
+  animation: panel-enter 240ms ease-out backwards;
+}
+
+.toast-shell {
+  position: fixed;
+  z-index: 60;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  width: min(28rem, calc(100vw - 2rem));
+  animation: panel-enter 220ms ease-out backwards;
+}
+
+.toast-card {
+  box-shadow: 0 4px 12px #0005, 0 16px 32px #0006;
+}
+
+.success-pulse {
+  animation: success-pulse 420ms ease-out;
+}
+
+.feed-skeleton {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1.5rem;
+}
+
+.feed-skeleton-card {
+  min-height: 9rem;
+  border: 1px solid #262a36;
+  background: linear-gradient(110deg, #141720 25%, #222734 40%, #141720 55%);
+  background-size: 220% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+.feed-state {
+  border: 1px solid #262a36;
+  background: #141720;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  color: #b7c1d1;
+}
+
+.feed-state-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 1rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid #95cc1a;
+  color: #d7ed9f;
+  font-weight: 700;
+  transition: background-color 150ms ease-in-out, color 150ms ease-in-out;
+}
+
+.feed-state-action:hover {
+  background: #95cc1a;
+  color: #0a0b0e;
+}
+
+.stagger-item {
+  animation: panel-enter 240ms ease-out backwards;
+  animation-delay: calc(min(var(--stagger-index, 0), 8) * 30ms);
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes panel-enter {
+  from { opacity: 0; transform: translateY(8px); clip-path: inset(0 0 8% 0); }
+  to { opacity: 1; transform: translateY(0); clip-path: inset(0); }
+}
+
+@keyframes success-pulse {
+  50% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+@keyframes skeleton-shimmer {
+  to { background-position: -220% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
 }
