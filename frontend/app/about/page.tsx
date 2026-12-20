@@ -1,6 +1,5 @@
 'use client';
 
-import {useEffect, useState} from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {useEsportsModal} from '@/context/ModalContext';
@@ -200,38 +199,7 @@ function CoordinatorSection({title, officers}: { title: string; officers: ClubOf
 
 export default function AboutPage() {
     const {playTacticalSound} = useEsportsModal();
-    const [officers, setOfficers] = useState<ClubOfficer[]>(TEAM_SECTION_OFFICERS);
-
-    useEffect(() => {
-        let active = true;
-        void fetch('/api/officers', {cache: 'no-store'})
-            .then(async (response) => {
-                if (!response.ok) throw new Error('Unable to load committee information.');
-                const data = await response.json();
-                if (active && Array.isArray(data.officers)) {
-                    const activeOfficers = (data.officers as ClubOfficer[])
-                        .filter((officer) => !officer.isArchived)
-                        .map((officer) => ({
-                            ...officer,
-                            group: officer.group ?? (
-                                ['President', 'Senior Coordinator', 'Junior Coordinator'].includes(officer.role)
-                                    ? officer.role
-                                    : 'Core Executive'
-                            ),
-                            socials: officer.socials ?? CLUB_OFFICER_SOCIALS[officer.name.trim().toLocaleLowerCase('en')],
-                        }));
-                    if (activeOfficers.length > 0) {
-                        setOfficers(activeOfficers);
-                    }
-                }
-            })
-            .catch((error: unknown) => {
-                console.error('Unable to refresh officers:', error instanceof Error ? error.name : 'Unknown error');
-            });
-        return () => {
-            active = false;
-        };
-    }, []);
+    const officers = TEAM_SECTION_OFFICERS;
 
     return (
         <main className="flex-grow w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-12 py-8 space-y-16">
