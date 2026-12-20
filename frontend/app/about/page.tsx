@@ -57,7 +57,7 @@ function TeamMemberCard({
             >
                 <div
                     className={`relative overflow-hidden bg-[#0e1319] flex-shrink-0 ${
-                        isFeatured ? 'w-full aspect-[3/4]' : 'w-[210px] h-[280px]'
+                        isFeatured ? 'w-full aspect-[4/5]' : 'w-[210px] aspect-[4/5]'
                     }`}
                 >
                     <div
@@ -165,8 +165,8 @@ function CoreExecutiveGrid({officers, showHeading = false}: { officers: ClubOffi
                         </div>
                     )}
                     {others.length > 0 && (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 justify-items-center max-w-[964px] mx-auto">
-                            {others.map((officer) => <TeamMemberCard key={officer.id} officer={officer} size="compact"/>)}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 justify-items-center max-w-[964px] mx-auto">
+                            {others.map((officer) => <TeamMemberCard key={officer.id} officer={officer} size="featured"/>)}
                         </div>
                     )}
                 </div>
